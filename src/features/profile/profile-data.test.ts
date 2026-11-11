@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   getProfileById,
+  familyOrder,
   getSelectedDietaryConditions,
   getSelectedMedicineAllergies,
   getSelectedSensitivities,
@@ -100,4 +101,10 @@ describe("getProfileById", () => {
       },
     })
   })
+  it("demonstrates every catalogue family on Alex and keeps custom entries distinct", () => {
+    const profile = getProfileById("alex-demo")
+    expect(groupSelectedFoods(profile.selectedFoodIds).map((group) => group.familyId)).toEqual(familyOrder)
+    expect(profile.customFoodAllergies?.[0].name.en).toBe("Kiwi")
+  })
+
 })

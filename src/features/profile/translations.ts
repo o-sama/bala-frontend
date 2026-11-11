@@ -1,3 +1,4 @@
+import { additionalFoodCopy } from "@/features/profile/additional-food-copy"
 import type {
   AllergenFamilyId,
   DietaryConditionId,
@@ -127,8 +128,9 @@ export const translations: Record<SupportedLanguage, Copy> = {
     celiacStaffHeading: "Celiac disease — strict gluten-free",
     celiacExplanation: "Serious autoimmune condition. Even small amounts of gluten or cross-contact can make food unsafe.",
     celiacAvoidanceInstruction: "Avoid wheat, barley, rye, and cross-contact with gluten.",
-    families: { "tree-nuts": "Tree nut allergies", legumes: "Legume allergies" },
+    families: { ...additionalFoodCopy.en.families, "tree-nuts": "Tree nut allergies", legumes: "Legume allergies" },
     foods: {
+      ...additionalFoodCopy.en.foods,
       walnut: "Walnuts",
       cashew: "Cashews",
       pistachio: "Pistachios",
@@ -201,8 +203,9 @@ export const translations: Record<SupportedLanguage, Copy> = {
     celiacStaffHeading: "Maladie cœliaque — sans gluten strict",
     celiacExplanation: "Maladie auto-immune grave. Même de petites quantités de gluten ou un contact croisé peuvent rendre un aliment dangereux.",
     celiacAvoidanceInstruction: "Éviter le blé, l’orge, le seigle et tout contact croisé avec le gluten.",
-    families: { "tree-nuts": "Allergies aux noix", legumes: "Allergies aux légumineuses" },
+    families: { ...additionalFoodCopy.fr.families, "tree-nuts": "Allergies aux noix", legumes: "Allergies aux légumineuses" },
     foods: {
+      ...additionalFoodCopy.fr.foods,
       walnut: "Noix de Grenoble",
       cashew: "Noix de cajou",
       pistachio: "Pistaches",
@@ -275,8 +278,9 @@ export const translations: Record<SupportedLanguage, Copy> = {
     celiacStaffHeading: "Enfermedad celíaca — sin gluten estricto",
     celiacExplanation: "Enfermedad autoinmune grave. Incluso pequeñas cantidades de gluten o el contacto cruzado pueden hacer que un alimento no sea seguro.",
     celiacAvoidanceInstruction: "Evite el trigo, la cebada, el centeno y el contacto cruzado con gluten.",
-    families: { "tree-nuts": "Alergias a frutos de cáscara", legumes: "Alergias a las legumbres" },
+    families: { ...additionalFoodCopy.es.families, "tree-nuts": "Alergias a frutos de cáscara", legumes: "Alergias a las legumbres" },
     foods: {
+      ...additionalFoodCopy.es.foods,
       walnut: "Nueces",
       cashew: "Anacardos",
       pistachio: "Pistachos",
@@ -349,8 +353,9 @@ export const translations: Record<SupportedLanguage, Copy> = {
     celiacStaffHeading: "الداء البطني — خالٍ تمامًا من الغلوتين",
     celiacExplanation: "حالة مناعية ذاتية خطيرة. حتى الكميات الصغيرة من الغلوتين أو التلامس العرضي قد تجعل الطعام غير آمن.",
     celiacAvoidanceInstruction: "تجنّب القمح والشعير والجاودار وأي تلامس عرضي مع الغلوتين.",
-    families: { "tree-nuts": "حساسية المكسرات الشجرية", legumes: "حساسية البقوليات" },
+    families: { ...additionalFoodCopy.ar.families, "tree-nuts": "حساسية المكسرات الشجرية", legumes: "حساسية البقوليات" },
     foods: {
+      ...additionalFoodCopy.ar.foods,
       walnut: "الجوز",
       cashew: "الكاجو",
       pistachio: "الفستق",
@@ -423,8 +428,9 @@ export const translations: Record<SupportedLanguage, Copy> = {
     celiacStaffHeading: "Çölyak hastalığı — kesinlikle glütensiz",
     celiacExplanation: "Ciddi bir otoimmün hastalıktır. Az miktarda glüten veya çapraz temas bile yiyeceği güvensiz hâle getirebilir.",
     celiacAvoidanceInstruction: "Buğday, arpa, çavdar ve glütenle çapraz temastan kaçının.",
-    families: { "tree-nuts": "Ağaç yemişi alerjileri", legumes: "Baklagil alerjileri" },
+    families: { ...additionalFoodCopy.tr.families, "tree-nuts": "Ağaç yemişi alerjileri", legumes: "Baklagil alerjileri" },
     foods: {
+      ...additionalFoodCopy.tr.foods,
       walnut: "Ceviz",
       cashew: "Kaju",
       pistachio: "Antep fıstığı",

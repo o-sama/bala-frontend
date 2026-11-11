@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { AudioLines, SlidersHorizontal, Square, Type } from "lucide-react"
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -8,13 +8,14 @@ import { getRecommendedVoices, getVoicesWhenReady, selectBestVoice, speechRates 
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
 
 interface CommunicationToolsProps {
+  children?: ReactNode
   language: SupportedLanguage
   speechText: string
   isLargeText: boolean
   onLargeTextChange: (enabled: boolean) => void
 }
 
-export function CommunicationTools({ language, speechText, isLargeText, onLargeTextChange }: CommunicationToolsProps) {
+export function CommunicationTools({ language, speechText, isLargeText, onLargeTextChange, children }: CommunicationToolsProps) {
   const copy = translations[language]
   const controls = interactionCopy[language]
   const [speakingText, setSpeakingText] = useState<string | null>(null)
@@ -115,6 +116,7 @@ export function CommunicationTools({ language, speechText, isLargeText, onLargeT
             </SelectContent>
           </Select>
         )}
+        {children}
       </div>
       {!canSpeak && <p role="status" className="text-sm text-alert">{controls.noVoice}</p>}
       {error && <p role="alert" className="text-sm font-semibold text-alert">{error}</p>}

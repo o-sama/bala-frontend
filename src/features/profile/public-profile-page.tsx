@@ -5,6 +5,7 @@ import type { ProfileSection } from "@/app/use-hash-route"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { AppHeader } from "@/features/profile/app-header"
+import { BookingSummaryButton } from "@/features/profile/booking-summary-button"
 import { CommunicationTools } from "@/features/profile/communication-tools"
 import { EmergencyInfoSection } from "@/features/profile/emergency-info-section"
 import { FoodProfileContent } from "@/features/profile/food-profile-content"
@@ -63,7 +64,9 @@ export function PublicProfilePage({
         speechText={getProfileSpeechText(profile, language, visibleSection)}
         isLargeText={isLargeText}
         onLargeTextChange={setIsLargeText}
-      />
+      >
+        {visibleSection === "food" && <BookingSummaryButton profile={profile} language={language} />}
+      </CommunicationTools>
 
       <div>
         {hasMedicineTab ? (

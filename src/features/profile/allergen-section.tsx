@@ -16,18 +16,20 @@ interface AllergenSectionProps {
 
 export function AllergenSection({ familyId, foods, language, emphasized }: AllergenSectionProps) {
   const copy = translations[language]
+  const isTreeNut = familyId === "tree-nuts"
   const isLegume = familyId === "legumes"
 
   return (
     <Card
       className={cn(
-        "overflow-hidden border border-s-4 border-border border-s-nut-ink bg-card text-foreground shadow-sm",
+        "overflow-hidden border border-s-4 border-border border-s-primary bg-card text-foreground shadow-sm",
+        isTreeNut && "border-s-nut-ink",
         isLegume && "border-s-peanut-ink",
       )}
     >
       <CardHeader className={cn("px-5 pt-5", emphasized && "px-6 pt-6")}>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className={cn("flex items-center gap-2 text-[0.7rem] font-bold uppercase tracking-[0.1em] text-nut-ink", isLegume && "text-peanut-ink")}>
+          <div className={cn("flex items-center gap-2 text-[0.7rem] font-bold uppercase tracking-[0.1em] text-primary", isTreeNut && "text-nut-ink", isLegume && "text-peanut-ink")}>
             <AlertTriangle className="size-4" />
             <span>{copy.families[familyId]}</span>
           </div>

@@ -6,6 +6,7 @@ import {
   type PublicProfile,
 } from "@/features/profile/profile-data"
 import type { ProfileSection } from "@/app/use-hash-route"
+import { getCustomFoodAllergies } from "@/features/profile/custom-food-allergies"
 import { interactionCopy } from "@/features/profile/interaction-copy"
 import { localizeProfileText } from "@/features/profile/localized-profile-text"
 import { spokenTranslations } from "@/features/profile/spoken-translations"
@@ -26,7 +27,7 @@ export function getProfileSpeechText(
   const listSeparator = language === "ar" ? "، " : ", "
   const foods = groupSelectedFoods(profile.selectedFoodIds).flatMap((group) =>
     group.foods.map((food) => spokenCopy?.foods[food.id] ?? copy.foods[food.id]),
-  )
+  ).concat(getCustomFoodAllergies(profile, language).map((allergy) => allergy.text))
   const conditions = getSelectedDietaryConditions(profile.dietaryConditionIds).map(
     (condition) => spokenCopy?.dietaryConditions[condition.id] ?? copy.dietaryConditions[condition.id],
   )

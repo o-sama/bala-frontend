@@ -5,7 +5,7 @@ import { PlacesPage } from "@/features/reviews/places-page"
 import { ReviewsPage } from "@/features/reviews/reviews-page"
 import { featureFlags } from "@/app/feature-flags"
 import { OwnerProfilePage } from "@/features/profile/owner-profile-page"
-import { demoProfile, getProfileById, type FoodId } from "@/features/profile/profile-data"
+import { demoProfile, getProfileById, type FoodId, type CustomFoodAllergy } from "@/features/profile/profile-data"
 import { PublicProfilePage } from "@/features/profile/public-profile-page"
 import { StaffViewPage } from "@/features/profile/staff-view-page"
 import { translations } from "@/features/profile/translations"
@@ -18,7 +18,9 @@ export function App() {
   const baseProfile = getProfileById(profileId) ?? demoProfile
   const [profileSelections, setProfileSelections] = useState<Record<string, FoodId[]>>({})
   const selectedFoodIds = profileSelections[baseProfile.id] ?? baseProfile.selectedFoodIds
-  const profile = { ...baseProfile, selectedFoodIds }
+  const [customSelections, setCustomSelections] = useState<Record<string, CustomFoodAllergy[]>>({})
+  const customFoodAllergies = customSelections[baseProfile.id] ?? baseProfile.customFoodAllergies ?? []
+  const profile = { ...baseProfile, selectedFoodIds, customFoodAllergies }
 
   useEffect(() => {
     document.documentElement.lang = language
@@ -52,6 +54,8 @@ export function App() {
       {featureFlags.ownerSetup && route === "owner" && (
         <OwnerProfilePage
           selectedFoodIds={selectedFoodIds}
+          customFoodAllergies={customFoodAllergies}
+          onCustomFoodAllergiesChange={(allergies) => setCustomSelections((current) => ({ ...current, [baseProfile.id]: allergies }))}
           onSelectedFoodIdsChange={(foodIds) => {
             setProfileSelections((current) => ({ ...current, [baseProfile.id]: foodIds }))
           }}

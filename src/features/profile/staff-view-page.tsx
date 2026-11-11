@@ -4,7 +4,9 @@ import { ArrowLeft, Pill, TriangleAlert } from "lucide-react"
 import { useLargeText } from "@/app/viewer-preferences"
 import type { ProfileSection } from "@/app/use-hash-route"
 import { Button } from "@/components/ui/button"
+import { BookingSummaryButton } from "@/features/profile/booking-summary-button"
 import { CommunicationTools } from "@/features/profile/communication-tools"
+import { CustomFoodAllergySection } from "@/features/profile/custom-food-allergy-section"
 import { EmergencyInfoSection } from "@/features/profile/emergency-info-section"
 import { LanguageSelect } from "@/features/profile/language-select"
 import {
@@ -75,7 +77,9 @@ export function StaffViewPage({ profile, language, onLanguageChange, section = "
         speechText={getProfileSpeechText(profile, language, visibleSection)}
         isLargeText={isLargeText}
         onLargeTextChange={setIsLargeText}
-      />
+      >
+        {visibleSection === "food" && <BookingSummaryButton profile={profile} language={language} />}
+      </CommunicationTools>
 
       {profile.emergencyInfo && (
         <a href="#emergency-heading" onClick={(event) => {
@@ -91,6 +95,8 @@ export function StaffViewPage({ profile, language, onLanguageChange, section = "
         <div className="space-y-6">
 
           {visibleSection === "food" && <StaffAllergyBoard foods={selectedFoods} language={language} />}
+
+          {visibleSection === "food" && <CustomFoodAllergySection profile={profile} language={language} />}
 
           {visibleSection === "food" && dietaryConditions.length > 0 && (
             <StaffDietaryConditionBoard dietaryConditions={dietaryConditions} language={language} />

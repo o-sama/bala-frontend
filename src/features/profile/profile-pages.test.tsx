@@ -177,7 +177,7 @@ describe("profile priorities", () => {
       />,
     )
 
-    expect(screen.getByText("Last updated: Oct 26, 2026")).toBeInTheDocument()
+    expect(screen.getByText("Last updated: Nov 11, 2026")).toBeInTheDocument()
     expect(screen.queryByText(/Share with your kitchen/)).not.toBeInTheDocument()
     expect(screen.queryByRole("contentinfo")).not.toBeInTheDocument()
     expect(screen.getByRole("note")).toHaveTextContent("Foods not listed here have not been marked as safe.")

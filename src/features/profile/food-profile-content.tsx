@@ -1,6 +1,7 @@
 import { Info, Utensils } from "lucide-react"
 
 import { AllergenSection } from "@/features/profile/allergen-section"
+import { CustomFoodAllergySection } from "@/features/profile/custom-food-allergy-section"
 import { EmergencyInfoSection } from "@/features/profile/emergency-info-section"
 import { DietaryConditionSection } from "@/features/profile/dietary-condition-section"
 import {
@@ -40,6 +41,8 @@ export function FoodProfileContent({ profile, language, showEyebrow }: FoodProfi
             {groups.map((group) => (
               <AllergenSection key={group.familyId} {...group} language={language} />
             ))}
+
+            <CustomFoodAllergySection profile={profile} language={language} />
 
             {dietaryConditions.length > 0 && (
               <DietaryConditionSection dietaryConditions={dietaryConditions} language={language} />

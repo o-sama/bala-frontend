@@ -1,24 +1,10 @@
-export type FoodId =
-  | "walnut"
-  | "cashew"
-  | "pistachio"
-  | "almond"
-  | "hazelnut"
-  | "pecan"
-  | "brazil-nut"
-  | "macadamia-nut"
-  | "peanut"
-  | "soy"
-export type AllergenFamilyId = "tree-nuts" | "legumes"
+import { foods, familyOrder, type FoodId } from "@/features/profile/food-catalogue"
+export { foods, familyOrder, type Food, type FoodId, type AllergenFamilyId } from "@/features/profile/food-catalogue"
+
 export type SensitivityId = "lactose"
 export type MedicineAllergyId = "penicillin"
 export type DietaryConditionId = "celiac"
 export type ProfileLanguage = "en" | "fr" | "es" | "ar" | "tr"
-
-export interface Food {
-  id: FoodId
-  familyId: AllergenFamilyId
-}
 
 export type LocalizedProfileText = Partial<Record<ProfileLanguage, string>>
 
@@ -27,12 +13,18 @@ export interface MedicineAllergyDetails {
   notes?: LocalizedProfileText
 }
 
+export interface CustomFoodAllergy {
+  id: string
+  name: LocalizedProfileText
+}
+
 export interface PublicProfile {
   id: string
   firstName: string
   fullName: string
   updatedAt: string
   selectedFoodIds: FoodId[]
+  customFoodAllergies?: CustomFoodAllergy[]
   sensitivityIds: SensitivityId[]
   medicineAllergyIds: MedicineAllergyId[]
   medicineAllergyDetails?: Partial<Record<MedicineAllergyId, MedicineAllergyDetails>>
@@ -61,25 +53,13 @@ export interface DietaryCondition {
   id: DietaryConditionId
 }
 
-export const foods: Food[] = [
-  { id: "walnut", familyId: "tree-nuts" },
-  { id: "cashew", familyId: "tree-nuts" },
-  { id: "pistachio", familyId: "tree-nuts" },
-  { id: "almond", familyId: "tree-nuts" },
-  { id: "hazelnut", familyId: "tree-nuts" },
-  { id: "pecan", familyId: "tree-nuts" },
-  { id: "brazil-nut", familyId: "tree-nuts" },
-  { id: "macadamia-nut", familyId: "tree-nuts" },
-  { id: "peanut", familyId: "legumes" },
-  { id: "soy", familyId: "legumes" },
-]
-
 export const demoProfile: PublicProfile = {
   id: "alex-demo",
   firstName: "Alex",
   fullName: "Alex Morgan",
-  updatedAt: "2026-10-26",
-  selectedFoodIds: ["walnut", "cashew", "peanut", "soy"],
+  updatedAt: "2026-11-11",
+  selectedFoodIds: ["walnut", "cashew", "peanut", "soy", "cow-milk", "chicken-egg", "salmon", "shrimp", "clam", "sesame", "wheat", "mustard"],
+  customFoodAllergies: [{ id: "kiwi", name: { en: "Kiwi", fr: "Kiwi", es: "Kiwi", ar: "الكيوي", tr: "Kivi" } }],
   sensitivityIds: ["lactose"],
   medicineAllergyIds: ["penicillin"],
   medicineAllergyDetails: {
@@ -133,8 +113,6 @@ const profiles: Record<string, PublicProfile> = {
 export const sensitivities: Sensitivity[] = [{ id: "lactose" }]
 export const medicineAllergies: MedicineAllergy[] = [{ id: "penicillin" }]
 export const dietaryConditions: DietaryCondition[] = [{ id: "celiac" }]
-
-export const familyOrder: AllergenFamilyId[] = ["tree-nuts", "legumes"]
 
 export function groupSelectedFoods(selectedFoodIds: FoodId[]) {
   return familyOrder
