@@ -106,7 +106,7 @@ export function PublicProfilePage({
         )}
       </div>
 
-      <div className="sticky bottom-3 z-20 rounded-2xl bg-background/90 p-1.5 shadow-xl backdrop-blur">
+      <div className="profile-staff-action sticky bottom-3 z-20 rounded-2xl bg-background/90 p-1.5 shadow-xl backdrop-blur">
         <Button size="lg" className="w-full justify-between" onClick={() => onShowToStaff(visibleSection)}>
           {copy.showToStaff}
           <ArrowUpRight className="size-5" />

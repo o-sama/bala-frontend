@@ -1,0 +1,40 @@
+import { X } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { MAX_TAG_LENGTH, MAX_TAGS, normalizeTags } from "./review-data"
+
+interface ReviewTagsProps {
+  tags: string[]
+  pending: string
+  onPendingChange: (value: string) => void
+  onChange: (tags: string[]) => void
+}
+
+export function ReviewTags({ tags, pending, onPendingChange, onChange }: ReviewTagsProps) {
+  function addTag() {
+    if (!pending.trim()) return
+    const next = normalizeTags([...tags, pending])
+    if (next.length > MAX_TAGS) return
+    onChange(next)
+    onPendingChange("")
+  }
+  return (
+    <div className="space-y-2">
+      <label htmlFor="review-tag" className="text-sm font-bold">Custom tags <span className="font-normal text-muted-foreground">(optional)</span></label>
+      <div className="flex gap-2">
+        <input id="review-tag" className="review-input min-w-0 flex-1" value={pending} maxLength={MAX_TAG_LENGTH} aria-describedby="tag-help" placeholder="e.g. Helpful staff" onChange={(event) => onPendingChange(event.target.value)} onKeyDown={(event) => {
+          if (event.key === "Enter") { event.preventDefault(); addTag() }
+        }} />
+        <Button type="button" variant="outline" disabled={!pending.trim() || tags.length >= MAX_TAGS} onClick={addTag}>Add tag</Button>
+      </div>
+      <p id="tag-help" className="text-xs text-muted-foreground">Up to 8 tags · 30 characters each · Press Enter or Add tag</p>
+      <ul className="flex flex-wrap gap-2" aria-label="Review tags">
+        {tags.map((tag) => (
+          <li key={tag.toLowerCase()} className="inline-flex max-w-full items-center gap-1 rounded-full bg-selected py-1 ps-3 pe-1 text-xs font-semibold">
+            <span className="break-words">{tag}</span>
+            <button type="button" aria-label={`Remove tag ${tag}`} className="grid size-8 shrink-0 place-items-center rounded-full focus-visible:ring-2 focus-visible:ring-ring" onClick={() => onChange(tags.filter((item) => item !== tag))}><X aria-hidden="true" className="size-3" /></button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}

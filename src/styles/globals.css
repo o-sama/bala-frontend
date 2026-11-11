@@ -195,3 +195,88 @@ label[for] {
     animation-iteration-count: 1 !important;
   }
 }
+
+.app-navigation {
+  display: flex;
+  gap: .5rem;
+  width: min(100%, 1040px);
+  margin: 0 auto 1rem;
+  padding: .5rem;
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  background: var(--background);
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  padding: .65rem 1.25rem;
+  border-radius: .85rem;
+  color: var(--muted-foreground);
+  font-size: .875rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.nav-item:hover { background: var(--muted); }
+.nav-item-active { color: var(--primary); background: var(--selected); }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.review-input {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: .85rem;
+  padding: .8rem 1rem;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.review-input::placeholder { color: var(--muted-foreground); opacity: .85; }
+.review-layout { display: grid; gap: 1.5rem; align-items: start; }
+.review-layout > * { min-width: 0; }
+.place-map { height: 340px; border-radius: 1.5rem; overflow: hidden; background: var(--muted); }
+.map-placeholder {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1rem;
+  min-height: 260px;
+  padding: 2rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 1.5rem;
+  background: linear-gradient(135deg, var(--selected), var(--warm-white));
+  text-align: center;
+}
+
+@media (min-width: 900px) {
+  .review-layout { grid-template-columns: minmax(0, 1fr) minmax(240px, .55fr); }
+}
+
+@media (max-width: 639px) {
+  .app-with-navigation { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
+  .app-navigation {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 40;
+    justify-content: space-around;
+    gap: .25rem;
+    width: 100%;
+    margin: 0;
+    padding: .5rem .75rem calc(.5rem + env(safe-area-inset-bottom, 0px));
+    border-radius: 1.25rem 1.25rem 0 0;
+    box-shadow: 0 -4px 25px rgb(23 63 55 / .08);
+  }
+  .nav-item { flex: 1; flex-direction: column; gap: .25rem; padding: .5rem .25rem; font-size: .7rem; }
+  .profile-staff-action { bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+  .place-map { height: 260px; }
+}

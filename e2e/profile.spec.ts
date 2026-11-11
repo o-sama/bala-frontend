@@ -97,8 +97,12 @@ test("emergency card aligns with the first content card on wide screens", async 
   if (page.viewportSize()!.width >= 900) expect(Math.abs(allergyBox!.y - emergencyBox!.y)).toBeLessThan(2)
   else expect(emergencyBox!.y).toBeGreaterThan(allergyBox!.y)
   await page.getByRole("tab", { name: "Medicinal allergies" }).click()
-  const medicineBox = await page.locator(".profile-body > div").boundingBox()
-  const medicineEmergencyBox = await emergency.boundingBox()
+  // Measure both cards in one frame: switching tabs can trigger scroll anchoring.
+  const [medicineBox, medicineEmergencyBox] = await page.getByRole("tabpanel", { name: "Medicinal allergies" })
+    .locator(".profile-body").evaluate((body) => Array.from(body.children).map((child) => {
+      const { x, y } = child.getBoundingClientRect()
+      return { x, y }
+    }))
   if (page.viewportSize()!.width >= 900) expect(Math.abs(medicineBox!.y - medicineEmergencyBox!.y)).toBeLessThan(2)
   else expect(medicineEmergencyBox!.y).toBeGreaterThan(medicineBox!.y)
 })

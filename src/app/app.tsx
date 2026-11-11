@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react"
 
+import { AppNavigation } from "@/app/app-navigation"
+import { PlacesPage } from "@/features/reviews/places-page"
+import { ReviewsPage } from "@/features/reviews/reviews-page"
 import { featureFlags } from "@/app/feature-flags"
 import { OwnerProfilePage } from "@/features/profile/owner-profile-page"
 import { demoProfile, getProfileById, type FoodId } from "@/features/profile/profile-data"
@@ -23,7 +26,10 @@ export function App() {
   }, [language])
 
   return (
-    <div className="min-h-svh bg-canvas px-3 py-5 sm:px-6 sm:py-8">
+    <div className={`min-h-svh bg-canvas px-3 py-5 sm:px-6 sm:py-8 ${route !== "staff" ? "app-with-navigation" : ""}`}>
+      {route !== "staff" && <AppNavigation route={route} profileId={profileId} />}
+      {route === "places" && <PlacesPage key={profileId} profileId={profileId} onSaved={() => navigate("reviews")} />}
+      {route === "reviews" && <ReviewsPage key={profileId} profileId={profileId} />}
       {route === "profile" && (
         <PublicProfilePage
           profile={profile}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 
-export type AppRoute = "profile" | "staff" | "owner"
+export type AppRoute = "profile" | "staff" | "owner" | "places" | "reviews"
 export type ProfileSection = "food" | "medicine"
 
 const defaultProfileId = "alex-demo"
@@ -17,6 +17,7 @@ export function resolveProfileSection(hash: string): ProfileSection {
 
 export function buildRouteHash(route: AppRoute, profileId: string, section: ProfileSection = "food") {
   const encodedProfileId = encodeURIComponent(profileId)
+  if (route === "places" || route === "reviews") return `#/p/${encodedProfileId}/${route}`
   if (route === "staff") return `#/p/${encodedProfileId}/staff/${section}`
   if (route === "owner") return `#/owner/${encodedProfileId}`
   if (section === "medicine") return `#/p/${encodedProfileId}/medicine`
@@ -24,6 +25,8 @@ export function buildRouteHash(route: AppRoute, profileId: string, section: Prof
 }
 
 export function resolveRoute(hash: string, ownerSetupEnabled: boolean): AppRoute {
+  if (/^#\/p\/[^/]+\/places\/?$/.test(hash)) return "places"
+  if (/^#\/p\/[^/]+\/reviews\/?$/.test(hash)) return "reviews"
   if (/^#\/p\/[^/]+\/staff(?:\/|$)/.test(hash)) return "staff"
   if (/^#\/owner\//.test(hash) && ownerSetupEnabled) return "owner"
   return "profile"
