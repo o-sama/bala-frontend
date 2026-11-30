@@ -147,6 +147,15 @@ describe("sharing", () => {
     expect(people.find((person) => person.id === lina.id)?.myRole).toBe("viewer")
   })
 
+  it("shows an invite's profile names to the invited account only", async () => {
+    const sam = await api.createPerson({ fullName: "Sam Morgan", relationship: "cared-for" })
+    const invite = await api.createInvite({ email: coParent.email, access: [{ personId: sam.id, role: "viewer" }] })
+    as(coParent)
+    expect(await api.getInvite(invite.id)).toEqual({ id: invite.id, email: coParent.email, people: [{ personId: sam.id, name: "Sam Morgan", role: "viewer" }] })
+    as(grandparent)
+    await expectError(api.getInvite(invite.id), "forbidden")
+  })
+
   it("only accepts an invite for the invited email", async () => {
     const sam = await api.createPerson({ fullName: "Sam Morgan", relationship: "cared-for" })
     const invite = await api.createInvite({ email: coParent.email, access: [{ personId: sam.id, role: "viewer" }] })

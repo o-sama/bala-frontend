@@ -12,6 +12,8 @@ import { PeopleList } from "./people-list"
 import { ProfilePage } from "./profile-page"
 import { ProfilePreview } from "./profile-preview"
 import { ClaimBandForm } from "./claim-band-form"
+import { InvitePage } from "./invite-page"
+import { AcceptInvitePage } from "./accept-invite-page"
 import { SectionScreen } from "./section-screen"
 import { WhoWillWear } from "./who-will-wear"
 
@@ -63,6 +65,8 @@ export function OwnerArea({ language, onLanguageChange = () => {} }: OwnerAreaPr
       if (!person) return <Notice tone="danger" emphasis="soft">{copy.errors.notFound}</Notice>
       return <ProfilePage person={person} language={language} isOnlyPerson={list.length === 1} />
     }
+    if (route.name === "invite") return <InvitePage people={list} language={language} />
+    if (route.name === "acceptInvite") return <AcceptInvitePage token={route.token} language={language} />
     if (route.name === "claimWithCode") {
       return <ClaimBandForm language={language} personId={route.personId} replaceBandId={route.replaceBandId} onClaimed={(personId) => goTo({ name: "person", personId })} />
     }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Check, Circle, Eye, HeartPulse, Pill, ShieldAlert, Smile, UserRound, Users, Watch, WheatOff, type LucideIcon } from "lucide-react"
+import { Check, Circle, Eye, HeartPulse, Pill, ShieldAlert, Smile, UserRound, Watch, WheatOff, type LucideIcon } from "lucide-react"
 
 import { Badge } from "@/components/bala/badge"
 import { IconTile } from "@/components/bala/icon-tile"
@@ -9,11 +9,12 @@ import { buttonVariants } from "@/components/ui/button-variants"
 import type { SupportedLanguage } from "@/features/profile/translations"
 import { ownerCopy } from "../owner-copy"
 import { buildOwnerHash } from "../owner-routes"
-import { checklistSections, type Band, type Member, type Person, type SectionId } from "../owner-types"
+import { checklistSections, type Band, type Person, type SectionId } from "../owner-types"
 import { can } from "../permissions"
 import { isChecklistComplete } from "../person-defaults"
 import { summarize } from "../profile-summaries"
 import { useOwnerApi } from "../use-owner-api"
+import { SharingCard } from "./sharing-card"
 import { goTo } from "../use-owner-route"
 
 const sectionIcons: Record<SectionId, LucideIcon> = {
@@ -29,24 +30,23 @@ interface ProfilePageProps {
   isOnlyPerson: boolean
 }
 
-function useBandsAndMembers(personId: string) {
+function useBands(personId: string) {
   const { api, version } = useOwnerApi()
   const [bands, setBands] = useState<Band[]>([])
-  const [members, setMembers] = useState<Member[]>([])
   useEffect(() => {
     let cancelled = false
-    Promise.all([api.listBands(personId), api.listMembers(personId)])
-      .then(([nextBands, nextMembers]) => { if (!cancelled) { setBands(nextBands); setMembers(nextMembers) } })
-      .catch((cause: unknown) => console.error("Bala could not load bands or members.", cause))
+    api.listBands(personId)
+      .then((nextBands) => { if (!cancelled) setBands(nextBands) })
+      .catch((cause: unknown) => console.error("Bala could not load bands.", cause))
     return () => { cancelled = true }
   }, [api, personId, version])
-  return { bands, members }
+  return bands
 }
 
 export function ProfilePage({ person, language, isOnlyPerson }: ProfilePageProps) {
   const copy = ownerCopy[language]
-  const { api, accountId, refresh } = useOwnerApi()
-  const { bands, members } = useBandsAndMembers(person.id)
+  const { api, refresh } = useOwnerApi()
+  const bands = useBands(person.id)
   const canEditContent = can(person.myRole, "editContent")
   const canManageBands = can(person.myRole, "manageBands")
   const done = checklistSections.filter((section) => person.completedSections.includes(section)).length
@@ -152,21 +152,7 @@ export function ProfilePage({ person, language, isOnlyPerson }: ProfilePageProps
           )}
         </section>
 
-        <section className="space-y-2 rounded-2xl border border-border bg-card px-4 py-3" aria-labelledby="card-sharing">
-          <div className="flex items-center gap-3">
-            <IconTile><Users /></IconTile>
-            <h2 id="card-sharing" className="flex-1 font-semibold">{copy.sharing.heading}</h2>
-          </div>
-          <ul className="space-y-1">
-            {members.map((member) => (
-              <li key={member.accountId} className="flex flex-wrap items-center gap-2 text-sm">
-                <span dir="auto">{member.name}</span>
-                {member.accountId === accountId && <span className="text-muted-foreground">{copy.sharing.you}</span>}
-                <Badge>{copy.roles[member.role]}</Badge>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <SharingCard person={person} language={language} />
       </div>
 
       {isOnlyPerson && (

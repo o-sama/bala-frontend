@@ -43,6 +43,14 @@ export interface OwnerApi {
   listInvites(personId: string): Promise<Invite[]>
   revokeInvite(id: string): Promise<void>
   acceptInvite(id: string): Promise<void>
+  /** For the invited account only: which profiles the invite covers, by name. */
+  getInvite(id: string): Promise<InviteDetails>
+}
+
+export interface InviteDetails {
+  id: string
+  email: string
+  people: { personId: string; name: string; role: Role }[]
 }
 
 type StoredPerson = Omit<Person, "myRole"> & { selfAccountId?: string }
@@ -90,6 +98,14 @@ export function createLocalOwnerApi(store: OwnerStore, getAccountId: () => strin
   async function assertNotLastAdmin(personId: string, accountId: string) {
     const admins = (await membersOf(personId)).filter((member) => member.role === "admin")
     if (admins.length === 1 && admins[0].accountId === accountId) throw new OwnerApiError("lastAdmin")
+  }
+
+  /** Invites are addressed by email: only the account with that email may read or accept one. */
+  async function invitedTo(id: string): Promise<StoredInvite> {
+    const invite = await store.get<StoredInvite>(inviteKey(id))
+    if (!invite) throw new OwnerApiError("notFound")
+    if (account(getAccountId()).email.toLowerCase() !== invite.email) throw new OwnerApiError("forbidden")
+    return invite
   }
 
   function applyPatch(person: StoredPerson, section: SectionId, patch: SectionPatch): StoredPerson {
@@ -265,11 +281,18 @@ export function createLocalOwnerApi(store: OwnerStore, getAccountId: () => strin
       await store.delete(inviteKey(id))
     },
 
+    async getInvite(id) {
+      const invite = await invitedTo(id)
+      const people = await Promise.all(invite.access.map(async (grant) => {
+        const person = await store.get<StoredPerson>(personKey(grant.personId))
+        return person ? { personId: grant.personId, name: person.fullName, role: grant.role } : undefined
+      }))
+      return { id: invite.id, email: invite.email, people: people.filter((entry): entry is InviteDetails["people"][number] => Boolean(entry)) }
+    },
+
     async acceptInvite(id) {
-      const invite = await store.get<StoredInvite>(inviteKey(id))
-      if (!invite) throw new OwnerApiError("notFound")
+      const invite = await invitedTo(id)
       const accountId = getAccountId()
-      if (account(accountId).email.toLowerCase() !== invite.email) throw new OwnerApiError("forbidden")
       for (const grant of invite.access) {
         // Existing memberships keep their role; role changes go through setRole.
         const existing = await store.get<Membership>(memberKey(grant.personId, accountId))
