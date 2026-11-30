@@ -1,6 +1,4 @@
 import { useState } from "react"
-import { buildRouteHash } from "@/app/use-hash-route"
-import { AppHeader } from "@/features/profile/app-header"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
 import { reviewCopy } from "./review-copy"
 import type { ReviewDraft, SelectedPlace } from "./review-data"
@@ -11,11 +9,10 @@ import { reviewRepository } from "./review-repository"
 interface PlacesPageProps {
   profileId: string
   language: SupportedLanguage
-  onLanguageChange: (language: SupportedLanguage) => void
   onSaved: () => void
 }
 
-export function PlacesPage({ profileId, language, onLanguageChange, onSaved }: PlacesPageProps) {
+export function PlacesPage({ profileId, language, onSaved }: PlacesPageProps) {
   const copy = reviewCopy[language]
   const [place, setPlace] = useState<SelectedPlace | null>(null)
 
@@ -25,8 +22,7 @@ export function PlacesPage({ profileId, language, onLanguageChange, onSaved }: P
   }
 
   return (
-    <main className="phone-panel space-y-6" dir={translations[language].direction}>
-      <AppHeader homeHref={buildRouteHash("profile", profileId)} language={language} onLanguageChange={onLanguageChange} />
+    <main className="page space-y-6" dir={translations[language].direction}>
       <div>
         <h1 className="text-3xl font-bold tracking-tight">{copy.placesHeading}</h1>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">{copy.placesIntro}</p>

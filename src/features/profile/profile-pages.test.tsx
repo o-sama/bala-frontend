@@ -35,7 +35,7 @@ describe("profile priorities", () => {
       <PublicProfilePage
         profile={taliaProfile}
         language="en"
-        onLanguageChange={handlers.onLanguageChange}
+       
         onShowToStaff={handlers.onShowToStaff}
       />,
     )
@@ -43,7 +43,6 @@ describe("profile priorities", () => {
     for (const food of ["Walnuts", "Almonds", "Pecans", "Brazil nuts", "Macadamia nuts"]) {
       expect(screen.getByText(food)).toBeInTheDocument()
     }
-    expect(screen.getByRole("link", { name: "Bala home" })).toHaveAttribute("href", "#/p/talia")
     expect(screen.queryByRole("heading", { name: "Sensitivities (not allergies)" })).not.toBeInTheDocument()
     expect(screen.queryByRole("tab", { name: "Medicinal allergies" })).not.toBeInTheDocument()
   })
@@ -53,7 +52,7 @@ describe("profile priorities", () => {
       <PublicProfilePage
         profile={demoProfile}
         language="en"
-        onLanguageChange={handlers.onLanguageChange}
+       
         onShowToStaff={handlers.onShowToStaff}
       />,
     )
@@ -73,7 +72,7 @@ describe("profile priorities", () => {
       <PublicProfilePage
         profile={demoProfile}
         language="en"
-        onLanguageChange={handlers.onLanguageChange}
+       
         onShowToStaff={handlers.onShowToStaff}
       />,
     )
@@ -104,7 +103,7 @@ describe("profile priorities", () => {
       <PublicProfilePage
         profile={demoProfile}
         language="en"
-        onLanguageChange={handlers.onLanguageChange}
+       
         onShowToStaff={onShowToStaff}
       />,
     )
@@ -118,7 +117,7 @@ describe("profile priorities", () => {
   it("shows optional profile medicine details in visitor and staff views", async () => {
     const user = userEvent.setup()
     const { unmount } = render(
-      <PublicProfilePage profile={demoProfile} language="en" onLanguageChange={handlers.onLanguageChange} onShowToStaff={handlers.onShowToStaff} />,
+      <PublicProfilePage profile={demoProfile} language="en" onShowToStaff={handlers.onShowToStaff} />,
     )
     await user.click(screen.getByRole("tab", { name: "Medicinal allergies" }))
     expect(screen.getByText("Recorded reaction")).toBeInTheDocument()
@@ -144,7 +143,7 @@ describe("profile priorities", () => {
       <PublicProfilePage
         profile={profileWithoutEmergencyPii}
         language="en"
-        onLanguageChange={handlers.onLanguageChange}
+       
         onShowToStaff={handlers.onShowToStaff}
       />,
     )
@@ -160,7 +159,7 @@ describe("profile priorities", () => {
       <PublicProfilePage
         profile={demoProfile}
         language="en"
-        onLanguageChange={handlers.onLanguageChange}
+       
         onShowToStaff={handlers.onShowToStaff}
       />,
     )
@@ -186,7 +185,7 @@ describe("profile priorities", () => {
   })
 
   it("dials the emergency contact without display formatting", () => {
-    render(<PublicProfilePage profile={demoProfile} language="en" onLanguageChange={handlers.onLanguageChange} onShowToStaff={handlers.onShowToStaff} />)
+    render(<PublicProfilePage profile={demoProfile} language="en" onShowToStaff={handlers.onShowToStaff} />)
     for (const link of screen.getAllByRole("link", { name: /416-555-0142|Jamie Morgan/ })) {
       expect(link).toHaveAttribute("href", "tel:+14165550142")
     }
@@ -211,7 +210,7 @@ describe("profile priorities", () => {
   it("gives every profile and staff view exactly one page-level heading", async () => {
     const user = userEvent.setup()
     const { unmount } = render(
-      <PublicProfilePage profile={demoProfile} language="en" onLanguageChange={handlers.onLanguageChange} onShowToStaff={handlers.onShowToStaff} />,
+      <PublicProfilePage profile={demoProfile} language="en" onShowToStaff={handlers.onShowToStaff} />,
     )
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1)
     await user.click(screen.getByRole("tab", { name: "Medicinal allergies" }))
@@ -228,7 +227,7 @@ describe("profile priorities", () => {
   it("warns visitors and staff when an unknown link falls back to the demo profile", () => {
     const notice = "This link isn’t linked to a Bala profile. You are viewing a demo, not this person’s allergies."
     const { unmount } = render(
-      <PublicProfilePage profile={demoProfile} isDemoFallback language="en" onLanguageChange={handlers.onLanguageChange} onShowToStaff={handlers.onShowToStaff} />,
+      <PublicProfilePage profile={demoProfile} isDemoFallback language="en" onShowToStaff={handlers.onShowToStaff} />,
     )
     expect(screen.getByRole("alert")).toHaveTextContent(notice)
     unmount()
@@ -237,7 +236,7 @@ describe("profile priorities", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(notice)
     staff.unmount()
 
-    render(<PublicProfilePage profile={demoProfile} language="en" onLanguageChange={handlers.onLanguageChange} onShowToStaff={handlers.onShowToStaff} />)
+    render(<PublicProfilePage profile={demoProfile} language="en" onShowToStaff={handlers.onShowToStaff} />)
     expect(screen.queryByText(notice)).not.toBeInTheDocument()
   })
 
@@ -246,7 +245,7 @@ describe("profile priorities", () => {
       <PublicProfilePage
         profile={taliaProfile}
         language="en"
-        onLanguageChange={handlers.onLanguageChange}
+       
         onShowToStaff={handlers.onShowToStaff}
       />,
     )
@@ -261,7 +260,7 @@ describe("profile priorities", () => {
       <PublicProfilePage
         profile={demoProfile}
         language="en"
-        onLanguageChange={handlers.onLanguageChange}
+       
         onShowToStaff={handlers.onShowToStaff}
       />,
     )
@@ -278,7 +277,7 @@ describe("profile priorities", () => {
       <PublicProfilePage
         profile={demoProfile}
         language="en"
-        onLanguageChange={handlers.onLanguageChange}
+       
         onShowToStaff={handlers.onShowToStaff}
       />,
     )
@@ -294,7 +293,7 @@ describe("profile priorities", () => {
       <PublicProfilePage
         profile={demoProfile}
         language="en"
-        onLanguageChange={handlers.onLanguageChange}
+       
         onShowToStaff={handlers.onShowToStaff}
       />,
     )
@@ -313,7 +312,7 @@ describe("profile priorities", () => {
       <PublicProfilePage
         profile={demoProfile}
         language="en"
-        onLanguageChange={handlers.onLanguageChange}
+       
         onShowToStaff={handlers.onShowToStaff}
       />,
     )
@@ -328,7 +327,7 @@ describe("profile priorities", () => {
       <PublicProfilePage
         profile={{ ...demoProfile, sensitivityIds: [] }}
         language="en"
-        onLanguageChange={handlers.onLanguageChange}
+       
         onShowToStaff={handlers.onShowToStaff}
       />,
     )
@@ -394,7 +393,7 @@ describe("profile priorities", () => {
   })
 
   it("passes Arabic direction into the tab component instead of its LTR default", () => {
-    render(<PublicProfilePage profile={demoProfile} language="ar" onLanguageChange={handlers.onLanguageChange} onShowToStaff={handlers.onShowToStaff} />)
+    render(<PublicProfilePage profile={demoProfile} language="ar" onShowToStaff={handlers.onShowToStaff} />)
     expect(screen.getByRole("tabpanel").closest("[dir]")).toHaveAttribute("dir", "rtl")
     expect(screen.getByRole("tablist").closest("[dir]")).toHaveAttribute("dir", "rtl")
   })

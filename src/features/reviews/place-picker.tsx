@@ -83,7 +83,7 @@ export function PlacePicker({ onSelect, language }: PlacePickerProps) {
   if (!hasMapsConfiguration()) {
     return (
       <section className="map-placeholder" aria-label={copy.unavailableLabel}>
-        <div className="grid size-14 place-items-center rounded-2xl bg-background text-primary"><MapPin className="size-7" /></div>
+        <div className="grid size-14 place-items-center rounded-2xl bg-card text-primary"><MapPin className="size-7" /></div>
         <h2 className="text-xl font-bold">{copy.unavailableHeading}</h2>
         <p className="max-w-md text-sm leading-relaxed text-muted-foreground">{copy.unavailableBody}</p>
       </section>

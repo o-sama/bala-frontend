@@ -43,7 +43,7 @@ export function EmergencySummary({ emergencyInfo, language }: EmergencySummaryPr
           <a
             href={telHref(emergencyInfo.contactPhone)}
             aria-label={`${copy.emergencyContact}: ${contactLabel}`}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-alert px-4 py-2 text-sm font-bold text-white"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-alert-strong px-4 py-2 text-sm font-bold text-white"
           >
             <Phone aria-hidden="true" className="size-4 shrink-0" />
             {contactLabel}
@@ -52,7 +52,7 @@ export function EmergencySummary({ emergencyInfo, language }: EmergencySummaryPr
         <a
           href={`#${EMERGENCY_HEADING_ID}`}
           onClick={jumpToEmergencyDetails}
-          className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-alert/30 bg-background px-4 py-2 text-sm font-bold text-alert"
+          className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-alert/30 bg-card px-4 py-2 text-sm font-bold text-alert"
         >
           {copy.emergencyDetails}
           <ChevronDown aria-hidden="true" className="size-4 shrink-0" />

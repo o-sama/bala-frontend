@@ -23,7 +23,7 @@ export function DietaryConditionSection({ dietaryConditions, language }: Dietary
             </span>
             {copy.dietaryConditions[condition.id]}
           </h2>
-          <p className="inline-flex shrink-0 items-center gap-1 rounded-full bg-alert px-3 py-1 text-xs font-bold text-white">
+          <p className="inline-flex shrink-0 items-center gap-1 rounded-full bg-alert-strong px-3 py-1 text-xs font-bold text-white">
             <ShieldCheck className="size-3.5" />
             {copy.strictlyGlutenFree}
           </p>

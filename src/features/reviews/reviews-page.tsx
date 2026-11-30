@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react"
 import { ArrowUpRight, MapPin, NotebookPen, Plus, ShieldCheck, Star } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { AppHeader } from "@/features/profile/app-header"
 import { buildRouteHash } from "@/app/use-hash-route"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
 import { fetchPlaceDetails, googleMapsLink, hasMapsConfiguration } from "./google-maps"
@@ -34,12 +33,12 @@ function ReviewCard({ review, copy, locale }: ReviewCardProps) {
   }, [review.placeId])
 
   return (
-    <article className="space-y-4 rounded-3xl border border-border bg-background p-5 sm:p-6">
+    <article className="space-y-4 rounded-3xl border border-border bg-card p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-border bg-warm-white p-4">
         <div>
           <h2 className="text-xl font-bold">{place?.name || copy.savedPlace}</h2>
           {place && <p className="mt-1 text-sm text-muted-foreground">{place.address}</p>}
-          {place && <p translate="no" className="mt-2 whitespace-nowrap text-xs font-normal text-[#5e5e5e]">Google Maps</p>}
+          {place && <p translate="no" className="mt-2 whitespace-nowrap text-xs font-normal text-[#5e5e5e] dark:text-white/80">Google Maps</p>}
         </div>
         <a href={googleMapsLink(review.placeId)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg py-2 text-xs font-bold underline underline-offset-4">
           {copy.viewOnMaps}<ArrowUpRight aria-hidden="true" className="size-4 rtl:-scale-x-100" />
@@ -75,10 +74,9 @@ function ReviewCard({ review, copy, locale }: ReviewCardProps) {
 interface ReviewsPageProps {
   profileId: string
   language: SupportedLanguage
-  onLanguageChange: (language: SupportedLanguage) => void
 }
 
-export function ReviewsPage({ profileId, language, onLanguageChange }: ReviewsPageProps) {
+export function ReviewsPage({ profileId, language }: ReviewsPageProps) {
   const copy = reviewCopy[language]
   const { direction, locale } = translations[language]
   const [reviews, setReviews] = useState<PlaceReview[]>([])
@@ -104,8 +102,7 @@ export function ReviewsPage({ profileId, language, onLanguageChange }: ReviewsPa
   }
 
   return (
-    <main className="phone-panel space-y-6" dir={direction}>
-      <AppHeader homeHref={buildRouteHash("profile", profileId)} language={language} onLanguageChange={onLanguageChange} />
+    <main className="page space-y-6" dir={direction}>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">{copy.reviewsHeading}</h1>

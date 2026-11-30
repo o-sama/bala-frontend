@@ -64,23 +64,22 @@ describe("localized review pages", () => {
   })
 
   it("renders My reviews right-to-left in Arabic", async () => {
-    render(<ReviewsPage profileId="alex-demo" language="ar" onLanguageChange={vi.fn()} />)
+    render(<ReviewsPage profileId="alex-demo" language="ar" />)
     const heading = await screen.findByRole("heading", { level: 1, name: reviewCopy.ar.reviewsHeading })
     expect(heading.closest("main")).toHaveAttribute("dir", "rtl")
     expect(await screen.findByRole("heading", { name: reviewCopy.ar.emptyHeading })).toBeInTheDocument()
   })
 
-  it("offers the language selector instead of an English tagline", () => {
-    render(<PlacesPage profileId="alex-demo" language="es" onLanguageChange={vi.fn()} onSaved={vi.fn()} />)
+  it("renders Places in the viewer's language without an English tagline", () => {
+    render(<PlacesPage profileId="alex-demo" language="es" onSaved={vi.fn()} />)
     expect(screen.getByRole("heading", { level: 1, name: reviewCopy.es.placesHeading })).toBeInTheDocument()
-    expect(screen.getByRole("combobox")).toHaveTextContent("Español")
     expect(screen.queryByText("Find a place. Share your experience.")).not.toBeInTheDocument()
   })
 
   it("shows a load failure in the viewer's language, not the raw storage error", async () => {
     vi.spyOn(reviewRepository, "list").mockRejectedValue(new Error("QuotaExceededError: internal detail"))
     vi.spyOn(console, "error").mockImplementation(() => {})
-    render(<ReviewsPage profileId="alex-demo" language="tr" onLanguageChange={vi.fn()} />)
+    render(<ReviewsPage profileId="alex-demo" language="tr" />)
     const alert = await screen.findByRole("alert")
     expect(alert).toHaveTextContent(reviewCopy.tr.errors.loadFailed)
     expect(alert).not.toHaveTextContent("internal detail")

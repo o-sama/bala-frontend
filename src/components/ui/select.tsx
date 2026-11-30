@@ -11,7 +11,7 @@ function SelectTrigger({ className, children, ...props }: ComponentProps<typeof 
   return (
     <SelectPrimitive.Trigger
       className={cn(
-        "flex h-10 items-center justify-between gap-2 rounded-full border border-border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "flex h-10 items-center justify-between gap-2 rounded-full border border-border bg-card px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
         className,
       )}
       {...props}
@@ -26,7 +26,7 @@ function SelectContent({ className, children, ...props }: ComponentProps<typeof 
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
-        className={cn("z-50 min-w-36 overflow-hidden rounded-xl border border-border bg-background p-1 shadow-lg", className)}
+        className={cn("z-50 min-w-36 overflow-hidden rounded-xl border border-border bg-card p-1 text-foreground shadow-lg", className)}
         position="popper"
         sideOffset={6}
         {...props}
@@ -40,11 +40,11 @@ function SelectContent({ className, children, ...props }: ComponentProps<typeof 
 function SelectItem({ className, children, ...props }: ComponentProps<typeof SelectPrimitive.Item>) {
   return (
     <SelectPrimitive.Item
-      className={cn("relative flex cursor-default select-none items-center rounded-lg py-2 pr-8 pl-3 text-sm outline-none focus:bg-muted", className)}
+      className={cn("relative flex cursor-default select-none items-center rounded-lg py-2 pe-8 ps-3 text-sm outline-none focus:bg-muted", className)}
       {...props}
     >
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
-      <SelectPrimitive.ItemIndicator className="absolute right-2"><Check className="size-4" /></SelectPrimitive.ItemIndicator>
+      <SelectPrimitive.ItemIndicator className="absolute end-2"><Check className="size-4" /></SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   )
 }

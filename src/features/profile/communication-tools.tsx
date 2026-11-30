@@ -113,8 +113,8 @@ export function CommunicationTools({ language, speechText, isLargeText, onLargeT
               setVoiceUri(value === "automatic" ? "" : value)
               setError("")
             }}>
-              <SelectTrigger aria-label={controls.voice} title={controls.voice} className="-ms-px h-11 min-w-0 max-w-48 rounded-xl rounded-s-none text-sm">
-                <span className="min-w-0 truncate text-muted-foreground"><SelectValue /></span>
+              <SelectTrigger aria-label={controls.voice} title={controls.voice} className="-ms-px h-11 min-w-0 max-w-48 rounded-xl rounded-s-none text-sm max-sm:px-2.5">
+                <span className="min-w-0 truncate text-muted-foreground max-sm:sr-only"><SelectValue /></span>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="automatic">{controls.automaticVoice}</SelectItem>

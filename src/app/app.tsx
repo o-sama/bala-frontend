@@ -1,6 +1,8 @@
 import { useEffect } from "react"
 
+import { AppBar } from "@/app/app-bar"
 import { AppNavigation } from "@/app/app-navigation"
+import { useThemePreference } from "@/app/theme"
 import { PlacesPage } from "@/features/reviews/places-page"
 import { ReviewsPage } from "@/features/reviews/reviews-page"
 import { featureFlags } from "@/app/feature-flags"
@@ -16,6 +18,7 @@ import { useOwnerDraft } from "@/app/use-owner-draft"
 export function App() {
   const { route, profileId, profileSection, navigate } = useHashRoute(featureFlags.ownerSetup)
   const [language, setLanguage] = useViewerLanguage()
+  const [theme, setTheme] = useThemePreference()
   const matchedProfile = getProfileById(profileId)
   const isDemoFallback = !matchedProfile
   const baseProfile = matchedProfile ?? demoProfile
@@ -27,15 +30,16 @@ export function App() {
   }, [language])
 
   return (
-    <div className={`min-h-svh bg-canvas px-3 py-5 sm:px-6 sm:py-8 ${route !== "staff" ? "app-with-navigation" : ""}`}>
-      {route !== "staff" && <AppNavigation route={route} profileId={profileId} language={language} />}
-      {route === "places" && <PlacesPage key={profileId} profileId={profileId} language={language} onLanguageChange={setLanguage} onSaved={() => navigate("reviews")} />}
-      {route === "reviews" && <ReviewsPage key={profileId} profileId={profileId} language={language} onLanguageChange={setLanguage} />}
+    <div className={`min-h-svh bg-background ${route !== "staff" ? "app-with-navigation" : ""}`}>
+      {route !== "staff" && (
+        <AppBar route={route} profileId={profileId} language={language} onLanguageChange={setLanguage} theme={theme} onThemeChange={setTheme} />
+      )}
+      {route === "places" && <PlacesPage key={profileId} profileId={profileId} language={language} onSaved={() => navigate("reviews")} />}
+      {route === "reviews" && <ReviewsPage key={profileId} profileId={profileId} language={language} />}
       {route === "profile" && (
         <PublicProfilePage
           profile={profile}
           language={language}
-          onLanguageChange={setLanguage}
           activeSection={profileSection}
           onActiveSectionChange={(section) => navigate("profile", section)}
           onShowToStaff={(section) => navigate("staff", section)}
@@ -50,6 +54,8 @@ export function App() {
           section={profileSection}
           onBack={() => navigate("profile", profileSection)}
           isDemoFallback={isDemoFallback}
+          theme={theme}
+          onThemeChange={setTheme}
         />
       )}
       {featureFlags.ownerSetup && route === "owner" && (
@@ -61,6 +67,7 @@ export function App() {
           onPreview={() => navigate("profile")}
         />
       )}
+      {route !== "staff" && <AppNavigation route={route} profileId={profileId} language={language} placement="bottom" />}
     </div>
   )
 }

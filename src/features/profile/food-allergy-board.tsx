@@ -24,7 +24,7 @@ export function FoodAllergyBoard({ profile, language }: FoodAllergyBoardProps) {
   return (
     <section aria-labelledby="food-allergy-board-heading" className="@container/allergies overflow-hidden rounded-2xl border border-border bg-card">
       {/* Same red header as the staff ticket, so both views read as one object. */}
-      <header className="bg-alert px-5 py-3.5 text-white">
+      <header className="bg-alert-strong px-5 py-3.5 text-white">
         <h2 id="food-allergy-board-heading" className="flex items-center gap-2.5 text-xl font-bold leading-tight font-stretch-[88%]">
           <ShieldAlert aria-hidden="true" className="size-6 shrink-0" />
           {copy.staffAllergiesHeading}

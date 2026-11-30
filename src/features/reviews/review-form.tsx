@@ -58,7 +58,7 @@ export function ReviewForm({ place, onSave, language }: ReviewFormProps) {
   }
 
   return (
-    <section className="rounded-3xl border border-border bg-background p-5 sm:p-6" aria-labelledby="review-heading">
+    <section className="rounded-3xl border border-border bg-card p-5 sm:p-6" aria-labelledby="review-heading">
       <h2 id="review-heading" className="text-xl font-bold">{copy.formHeading}</h2>
       <p className="mt-1 text-sm text-muted-foreground">{copy.formIntro}</p>
       <div className="my-5 flex items-start gap-3 rounded-2xl bg-muted p-4" aria-live="polite">
@@ -67,8 +67,8 @@ export function ReviewForm({ place, onSave, language }: ReviewFormProps) {
           <div>
             <p className="font-bold">{place.name}</p>
             <p className="mt-1 text-xs text-muted-foreground">{place.address}</p>
-            {/* Google's attribution guidance specifies this neutral grey for text attribution. */}
-            <p translate="no" className="mt-2 whitespace-nowrap text-xs font-normal text-[#5e5e5e]">Google Maps</p>
+            {/* Google's attribution guidance: neutral grey text on light backgrounds, white on dark. */}
+            <p translate="no" className="mt-2 whitespace-nowrap text-xs font-normal text-[#5e5e5e] dark:text-white/80">Google Maps</p>
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">{copy.choosePlacePrompt}</p>

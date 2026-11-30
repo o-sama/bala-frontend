@@ -3,7 +3,6 @@ import { useState } from "react"
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
-import { AppHeader } from "@/features/profile/app-header"
 import { FoodCheckboxRow } from "@/features/profile/food-checkbox-row"
 import { foods, familyOrder, type FoodId, type CustomFoodAllergy } from "@/features/profile/profile-data"
 import { translations } from "@/features/profile/translations"
@@ -51,8 +50,7 @@ export function OwnerProfilePage({ selectedFoodIds, customFoodAllergies, onSelec
   }
 
   return (
-    <main className="phone-panel space-y-5" aria-labelledby="owner-heading">
-      <AppHeader trailingText="Profile setup" />
+    <main className="page space-y-5" aria-labelledby="owner-heading">
       <Button variant="ghost" onClick={onPreview}><ArrowLeft className="size-4" /> Profile settings</Button>
       <section className="space-y-3">
         <p className="eyebrow">Your food allergies</p>

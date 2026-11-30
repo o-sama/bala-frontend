@@ -14,13 +14,19 @@ interface AppNavigationProps {
   route: AppRoute
   profileId: string
   language: SupportedLanguage
+  /**
+   * bar: inline in the app bar on wide screens. bottom: fixed tab bar on narrow screens.
+   * The bottom bar must render outside the app bar, whose backdrop-filter would otherwise
+   * become the containing block for position: fixed.
+   */
+  placement?: "bar" | "bottom"
 }
 
-export function AppNavigation({ route, profileId, language }: AppNavigationProps) {
+export function AppNavigation({ route, profileId, language, placement = "bar" }: AppNavigationProps) {
   const copy = reviewCopy[language].nav
 
   return (
-    <nav aria-label={copy.label} className="app-navigation">
+    <nav aria-label={copy.label} className={placement === "bar" ? "app-navigation hidden sm:flex" : "app-navigation app-navigation-bottom flex sm:hidden"}>
       {items.map(({ route: target, labelKey, icon: Icon }) => (
         <a
           key={target}

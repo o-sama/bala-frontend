@@ -19,7 +19,7 @@ export function StaffAllergyBoard({ foods, customAllergies, language }: StaffAll
   return (
     <div className="ticket-shadow">
       <section className="ticket" aria-labelledby="strict-allergies-heading">
-        <header className="rounded-t-2xl bg-alert px-5 py-4 text-white">
+        <header className="rounded-t-2xl bg-alert-strong px-5 py-4 text-white">
           <h2 id="strict-allergies-heading" className="flex items-center gap-3 text-2xl font-bold leading-tight font-stretch-[85%]">
             <ShieldAlert aria-hidden="true" className="size-7 shrink-0" />
             {copy.staffAllergiesHeading}

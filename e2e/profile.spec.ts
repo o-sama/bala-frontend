@@ -114,3 +114,20 @@ test("emergency card aligns with the first content card on wide screens", async 
   if (page.viewportSize()!.width >= 900) expect(Math.abs(medicineBox!.y - medicineEmergencyBox!.y)).toBeLessThan(2)
   else expect(medicineEmergencyBox!.y).toBeGreaterThan(medicineBox!.y)
 })
+
+test("follows the system theme and remembers an explicit appearance choice", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" })
+  await page.goto("/#/p/alex-demo")
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark")
+
+  await page.getByRole("combobox", { name: /Appearance/ }).click()
+  await page.getByRole("option", { name: "Light" }).click()
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light")
+
+  // The saved choice is applied before first paint and survives a reload and staff mode.
+  await page.reload()
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light")
+  await page.getByRole("button", { name: "Show to staff" }).click()
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light")
+  await expect(page.getByRole("combobox", { name: /Appearance: Light/ })).toBeVisible()
+})

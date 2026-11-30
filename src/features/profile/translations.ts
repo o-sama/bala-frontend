@@ -1,3 +1,4 @@
+import type { ThemePreference } from "@/app/theme"
 import { additionalFoodCopy } from "@/features/profile/additional-food-copy"
 import type {
   AllergenFamilyId,
@@ -13,6 +14,8 @@ export type SupportedLanguage = (typeof supportedLanguages)[number]
 
 interface Copy {
   languageName: string
+  appearance: string
+  themes: Record<ThemePreference, string>
   locale: string
   direction: "ltr" | "rtl"
   allergyProfile: string
@@ -77,6 +80,8 @@ interface Copy {
 export const translations: Record<SupportedLanguage, Copy> = {
   en: {
     languageName: "English",
+    appearance: "Appearance",
+    themes: { system: "System", light: "Light", dark: "Dark" },
     locale: "en-CA",
     direction: "ltr",
     allergyProfile: "Allergy profile",
@@ -155,6 +160,8 @@ export const translations: Record<SupportedLanguage, Copy> = {
   },
   fr: {
     languageName: "Français",
+    appearance: "Apparence",
+    themes: { system: "Système", light: "Clair", dark: "Sombre" },
     locale: "fr-CA",
     direction: "ltr",
     allergyProfile: "Profil d’allergies",
@@ -233,6 +240,8 @@ export const translations: Record<SupportedLanguage, Copy> = {
   },
   es: {
     languageName: "Español",
+    appearance: "Apariencia",
+    themes: { system: "Sistema", light: "Claro", dark: "Oscuro" },
     locale: "es-ES",
     direction: "ltr",
     allergyProfile: "Perfil de alergias",
@@ -311,6 +320,8 @@ export const translations: Record<SupportedLanguage, Copy> = {
   },
   ar: {
     languageName: "العربية",
+    appearance: "المظهر",
+    themes: { system: "حسب الجهاز", light: "فاتح", dark: "داكن" },
     locale: "ar-SA",
     direction: "rtl",
     allergyProfile: "ملف الحساسية",
@@ -389,6 +400,8 @@ export const translations: Record<SupportedLanguage, Copy> = {
   },
   tr: {
     languageName: "Türkçe",
+    appearance: "Görünüm",
+    themes: { system: "Sistem", light: "Açık", dark: "Koyu" },
     locale: "tr-TR",
     direction: "ltr",
     allergyProfile: "Alerji profili",

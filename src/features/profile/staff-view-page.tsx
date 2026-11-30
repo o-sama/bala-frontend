@@ -13,6 +13,8 @@ import { EmergencySummary } from "@/features/profile/emergency-summary"
 import { ProfileBand } from "@/features/profile/profile-band"
 import { BalaWordmark } from "@/features/profile/bala-wordmark"
 import { LanguageSelect } from "@/features/profile/language-select"
+import { ThemeSelect } from "@/features/profile/theme-select"
+import type { ThemePreference } from "@/app/theme"
 import {
   getSelectedDietaryConditions,
   getSelectedMedicineAllergies,
@@ -37,9 +39,11 @@ interface StaffViewPageProps {
   onBack: () => void
   /** True when the link matched no profile and the demo is shown in its place. */
   isDemoFallback?: boolean
+  theme?: ThemePreference
+  onThemeChange?: (theme: ThemePreference) => void
 }
 
-export function StaffViewPage({ profile, language, onLanguageChange, section = "food", onBack, isDemoFallback = false }: StaffViewPageProps) {
+export function StaffViewPage({ profile, language, onLanguageChange, section = "food", onBack, isDemoFallback = false, theme, onThemeChange }: StaffViewPageProps) {
   const [isLargeText, setIsLargeText] = useLargeText()
   const [checkedItems, setCheckedItems] = useState<string[]>([])
   const copy = translations[language]
@@ -52,7 +56,7 @@ export function StaffViewPage({ profile, language, onLanguageChange, section = "
 
   return (
     <main
-      className={`phone-panel space-y-6 ${isLargeText ? "large-text-mode" : ""}`}
+      className={`page space-y-6 ${isLargeText ? "large-text-mode" : ""}`}
       dir={copy.direction}
       aria-labelledby="staff-heading"
     >
@@ -61,7 +65,10 @@ export function StaffViewPage({ profile, language, onLanguageChange, section = "
           <ArrowLeft className="size-4 rtl:rotate-180" />
           {copy.back}
         </Button>
-        <LanguageSelect value={language} onChange={onLanguageChange} />
+        <div className="flex items-center gap-2">
+          {theme && onThemeChange && <ThemeSelect value={theme} onChange={onThemeChange} language={language} />}
+          <LanguageSelect value={language} onChange={onLanguageChange} />
+        </div>
       </header>
 
       {isDemoFallback && <DemoFallbackNotice language={language} />}

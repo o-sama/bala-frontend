@@ -49,7 +49,7 @@ export function StaffPreparationChecklist({
             <label
               key={itemId}
               htmlFor={id}
-              className="flex min-h-14 cursor-pointer items-start gap-3 rounded-xl border border-border bg-white px-4 py-3 text-sm font-semibold leading-5"
+              className="flex min-h-14 cursor-pointer items-start gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold leading-5"
             >
               <Checkbox id={id} checked={checked} onCheckedChange={(value) => toggleItem(itemId, value === true)} />
               <span className="flex-1">{copy.staffChecklistItems[itemId]}</span>

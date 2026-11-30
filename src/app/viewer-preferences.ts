@@ -2,7 +2,7 @@ import { useState } from "react"
 
 import { detectLanguage, supportedLanguages, type SupportedLanguage } from "@/features/profile/translations"
 
-function readPreference(key: string): string | null {
+export function readPreference(key: string): string | null {
   try {
     return window.localStorage.getItem(key)
   } catch (error) {
@@ -11,7 +11,7 @@ function readPreference(key: string): string | null {
   }
 }
 
-function writePreference(key: string, value: string) {
+export function writePreference(key: string, value: string) {
   try {
     window.localStorage.setItem(key, value)
   } catch (error) {

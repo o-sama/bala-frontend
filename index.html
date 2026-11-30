@@ -5,7 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
     <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
-    <meta name="theme-color" content="#17483e" />
+    <meta name="theme-color" content="#f3f6f4" />
+    <!-- Apply the saved or system theme before first paint to avoid a light flash; mirrors src/app/theme.ts. -->
+    <script>
+      try {
+        var saved = localStorage.getItem("bala.theme")
+        var dark = saved === "dark" || (saved !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)
+        document.documentElement.dataset.theme = dark ? "dark" : "light"
+      } catch (error) {
+        document.documentElement.dataset.theme = "light"
+      }
+    </script>
     <meta
       name="description"
       content="A clear, shareable food allergy profile from Bala."

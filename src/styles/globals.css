@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* dark: utilities follow the resolved theme on <html data-theme>, set before first paint. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /* Named breakpoints shared by components (wide:, max-xs:) and the rules below (@variant). */
 @theme {
   --breakpoint-xs: 26.25rem;
@@ -22,6 +25,9 @@
   --color-canvas: var(--canvas);
   --color-warm-white: var(--warm-white);
   --color-alert: var(--alert);
+  --color-alert-strong: var(--alert-strong);
+  --color-medicine-strong: var(--medicine-strong);
+  --color-surface: var(--surface);
   --color-nut-panel: var(--nut-panel);
   --color-nut-icon: var(--nut-icon);
   --color-nut-ink: var(--nut-ink);
@@ -45,38 +51,95 @@
   font-family: "IBM Plex Sans Variable", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --background: #ffffff;
-  --foreground: #10261f;
+
+  /* Page and surfaces: a pale evergreen-tinted page with white surfaces. */
+  --background: #f3f6f4;
+  --canvas: #f3f6f4;
   --card: #ffffff;
-  --card-foreground: #10261f;
-  --primary: #123b30;
+  --surface: #ffffff;
+  --warm-white: #f7faf8;
+  --muted: #ebf0ed;
+  --selected: #e0ede7;
+  --border: #dbe4df;
+
+  /* Ink */
+  --foreground: #0f231d;
+  --card-foreground: #0f231d;
+  --secondary-foreground: #39514a;
+  --muted-foreground: #566a62;
+
+  /* Brand: evergreen strap and actions. */
+  --primary: #0e4536;
   --primary-foreground: #ffffff;
-  --secondary-foreground: #3d554d;
-  --muted: #eef2ef;
-  --muted-foreground: #586c64;
-  --border: #d7dfda;
-  --ring: #2f6b58;
-  --canvas: #e8ede9;
-  --warm-white: #f5f8f6;
+  --ring: #1d6b55;
+  --strap: #0e4536;
+  --strap-edge: #2a5e4f;
+
+  /* Signal red: allergies and emergencies only. --alert-strong is for fills carrying white text. */
   --alert: #b1132b;
+  --alert-strong: #b1132b;
+
+  /* Category colours */
   --nut-panel: #fff0e9;
-  --nut-icon: #f6ede3;
+  --nut-icon: #f7ece3;
   --nut-ink: #77362c;
   --peanut-panel: #f1f6e9;
-  --peanut-icon: #edf2e5;
+  --peanut-icon: #ecf2e3;
   --peanut-ink: #4f6c2d;
-  --selected: #e5efea;
-  --sensitivity-panel: #fff7dc;
-  --sensitivity-border: #e7c96b;
-  --sensitivity-ink: #665014;
-  --medicine-panel: #f2efff;
-  --medicine-border: #afa2dc;
+  --sensitivity-panel: #fff6d9;
+  --sensitivity-border: #e2c35e;
+  --sensitivity-ink: #614b10;
+  --medicine-panel: #f1eeff;
+  --medicine-border: #ab9ee0;
   --medicine-ink: #43366f;
-  --condition-panel: #eaf4ff;
-  --condition-border: #9fc4df;
-  --condition-ink: #234f68;
-  --strap: #123b30;
-  --strap-edge: #2c5a4c;
+  --medicine-strong: #43366f;
+  --condition-panel: #e8f2fd;
+  --condition-border: #94bddc;
+  --condition-ink: #214c66;
+}
+
+/* Dark theme: deep evergreen surfaces; inks lighten, fills that carry white text stay saturated. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0c1512;
+  --canvas: #0c1512;
+  --card: #13201c;
+  --surface: #13201c;
+  --warm-white: #111c18;
+  --muted: #1a2924;
+  --selected: #183a2f;
+  --border: #263832;
+
+  --foreground: #e4ede9;
+  --card-foreground: #e4ede9;
+  --secondary-foreground: #bfcec7;
+  --muted-foreground: #95a9a1;
+
+  --primary: #74cfab;
+  --primary-foreground: #05231a;
+  --ring: #74cfab;
+  --strap: #134a3b;
+  --strap-edge: #2b6655;
+
+  --alert: #ff8592;
+  --alert-strong: #c0213a;
+
+  --nut-panel: #2a1915;
+  --nut-icon: #33211b;
+  --nut-ink: #f2b6a6;
+  --peanut-panel: #1b2614;
+  --peanut-icon: #233019;
+  --peanut-ink: #bbd68f;
+  --sensitivity-panel: #2a230e;
+  --sensitivity-border: #8c7431;
+  --sensitivity-ink: #edd47e;
+  --medicine-panel: #1f1a33;
+  --medicine-border: #6153a3;
+  --medicine-ink: #cbc0f7;
+  --medicine-strong: #5b4aa3;
+  --condition-panel: #12232f;
+  --condition-border: #3e6a8c;
+  --condition-ink: #abd3f0;
 }
 
 * {
@@ -102,15 +165,31 @@ label[for] {
   -webkit-tap-highlight-color: transparent;
 }
 
-.phone-panel {
+/* Page column: content sits directly on the page background; surfaces (cards) carry the structure. */
+.page {
   width: min(100%, 1040px);
   overflow-wrap: anywhere;
-  min-height: calc(100svh - 2.5rem);
   margin-inline: auto;
-  padding: 1.5rem;
-  border: 1px solid var(--border);
-  border-radius: 1.75rem;
-  background: var(--background);
+  padding: 1.25rem 1rem 2.5rem;
+}
+
+/* One app bar: wordmark, navigation (inline on wide screens) and viewer controls. */
+.app-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in oklab, var(--background), transparent 8%);
+  backdrop-filter: blur(12px);
+}
+
+.app-bar-inner {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  width: min(100%, 1040px);
+  margin-inline: auto;
+  padding: .6rem 1rem;
 }
 
 /* Section labels stay sentence case: tracked all-caps labels read as template chrome. */
@@ -137,7 +216,7 @@ label[for] {
   outline-offset: -7px;
 }
 
-.profile-band[data-tone="medicine"] { --strap: var(--medicine-ink); --strap-edge: #5b4c8f; }
+.profile-band[data-tone="medicine"] { --strap: var(--medicine-strong); --strap-edge: color-mix(in oklab, var(--medicine-strong), white 18%); }
 
 .band-chip {
   display: grid;
@@ -181,6 +260,8 @@ label[for] {
 .ticket-shadow {
   filter: drop-shadow(0 1px 1px rgb(16 38 31 / .14)) drop-shadow(0 8px 18px rgb(16 38 31 / .08));
 }
+
+:root[data-theme="dark"] .ticket-shadow { filter: drop-shadow(0 1px 1px rgb(0 0 0 / .5)) drop-shadow(0 10px 24px rgb(0 0 0 / .35)); }
 
 .ticket {
   --tear: 9px;
@@ -232,13 +313,17 @@ label[for] {
   gap: .5rem;
 }
 
-.phone-panel :is(h1, h2, p, dd) {
+.page :is(h1, h2, p, dd) {
   min-width: 0;
 }
 
 @variant wide {
-  .phone-panel {
-    padding: 2rem;
+  .page {
+    padding: 2rem 2rem 4rem;
+  }
+
+  .app-bar-inner {
+    padding-inline: 2rem;
   }
 
   .profile-body,
@@ -249,14 +334,6 @@ label[for] {
   .profile-body > :only-child,
   .staff-content > :only-child {
     grid-column: 1 / -1;
-  }
-}
-
-@variant max-xs {
-  .phone-panel {
-    min-height: calc(100svh - 1rem);
-    padding: 1rem;
-    border-radius: 1.25rem;
   }
 }
 
@@ -273,33 +350,28 @@ label[for] {
   }
 }
 
+/* Display is set by utilities in AppNavigation; unlayered CSS here would beat Tailwind's layered utilities. */
 .app-navigation {
-  display: flex;
-  gap: .5rem;
-  width: min(100%, 1040px);
-  margin: 0 auto 1rem;
-  padding: .5rem;
-  border: 1px solid var(--border);
-  border-radius: 1.25rem;
-  background: var(--background);
+  gap: .25rem;
 }
 
 .nav-item {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: .5rem;
-  min-height: 2.75rem;
-  padding: .65rem 1.25rem;
-  border-radius: .85rem;
+  gap: .45rem;
+  min-height: 2.5rem;
+  padding: .5rem .9rem;
+  border-radius: 999px;
   color: var(--muted-foreground);
   font-size: .875rem;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
+  transition: background-color .15s, color .15s;
 }
 
-.nav-item:hover { background: var(--muted); }
-.nav-item-active { color: var(--primary); background: var(--selected); }
+.nav-item:hover { background: var(--muted); color: var(--foreground); }
+.nav-item-active, .nav-item-active:hover { color: var(--primary); background: var(--selected); }
 a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
@@ -311,7 +383,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   border: 1px solid var(--border);
   border-radius: .85rem;
   padding: .8rem 1rem;
-  background: var(--background);
+  background: var(--card);
   color: var(--foreground);
   font: inherit;
   font-size: 1rem;
@@ -340,20 +412,19 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 
 @variant max-sm {
   .app-with-navigation { padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px)); }
-  .app-navigation {
+  .app-bar-inner { gap: .75rem; }
+  .app-navigation-bottom {
     position: fixed;
     inset-inline: 0;
     bottom: 0;
     z-index: 40;
     justify-content: space-around;
-    gap: .25rem;
-    width: 100%;
-    margin: 0;
     padding: .3rem .75rem calc(.3rem + env(safe-area-inset-bottom, 0px));
-    border-radius: 1.25rem 1.25rem 0 0;
-    box-shadow: 0 -4px 25px rgb(23 63 55 / .08);
+    border-top: 1px solid var(--border);
+    background: color-mix(in oklab, var(--surface), transparent 6%);
+    backdrop-filter: blur(12px);
   }
-  .nav-item { flex: 1; flex-direction: column; gap: .1rem; min-height: 3.25rem; padding: .35rem .25rem; font-size: .75rem; }
+  .nav-item { flex: 1; flex-direction: column; gap: .1rem; min-height: 3.25rem; padding: .35rem .25rem; border-radius: 1rem; font-size: .75rem; }
   .profile-staff-action { bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)); }
   .place-map { height: 260px; }
 }

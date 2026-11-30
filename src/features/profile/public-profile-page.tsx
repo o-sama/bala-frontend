@@ -4,7 +4,6 @@ import { useLargeText } from "@/app/viewer-preferences"
 import type { ProfileSection } from "@/app/use-hash-route"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { AppHeader } from "@/features/profile/app-header"
 import { BookingSummaryButton } from "@/features/profile/booking-summary-button"
 import { CommunicationTools } from "@/features/profile/communication-tools"
 import { DemoFallbackNotice } from "@/features/profile/demo-fallback-notice"
@@ -21,7 +20,6 @@ import { translations, type SupportedLanguage } from "@/features/profile/transla
 interface PublicProfilePageProps {
   profile: PublicProfile
   language: SupportedLanguage
-  onLanguageChange: (language: SupportedLanguage) => void
   activeSection: ProfileSection
   onActiveSectionChange: (section: ProfileSection) => void
   onShowToStaff: (section: ProfileSection) => void
@@ -32,7 +30,6 @@ interface PublicProfilePageProps {
 export function PublicProfilePage({
   profile,
   language,
-  onLanguageChange,
   activeSection,
   onActiveSectionChange,
   onShowToStaff,
@@ -51,11 +48,10 @@ export function PublicProfilePage({
 
   return (
     <main
-      className={`phone-panel space-y-6 ${isLargeText ? "large-text-mode" : ""}`}
+      className={`page space-y-6 ${isLargeText ? "large-text-mode" : ""}`}
       dir={copy.direction}
       aria-label={copy.allergyProfile}
     >
-      <AppHeader language={language} onLanguageChange={onLanguageChange} homeHref={`#/p/${profile.id}`} />
 
       {isDemoFallback && <DemoFallbackNotice language={language} />}
 
@@ -96,7 +92,7 @@ export function PublicProfilePage({
               </TabsTrigger>
               <TabsTrigger
                 value="medicine"
-                className="border-medicine-border bg-medicine-panel text-medicine-ink data-[state=active]:border-medicine-ink data-[state=active]:bg-medicine-ink data-[state=active]:text-white"
+                className="border-medicine-border bg-medicine-panel text-medicine-ink data-[state=active]:border-medicine-strong data-[state=active]:bg-medicine-strong data-[state=active]:text-white"
               >
                 <Pill className="size-5 shrink-0" />
                 <span>{copy.medicineAllergiesHeading}</span>
