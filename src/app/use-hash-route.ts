@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 
+import { shouldBlockNavigation } from "@/app/navigation-guard"
 import { resolveOwnerRoute, type OwnerRoute } from "@/features/owner/owner-routes"
 
 export type AppRoute = "profile" | "staff" | "owner" | "band" | "places" | "reviews"
@@ -44,6 +45,7 @@ export function useHashRoute(ownerSetupEnabled: boolean) {
 
   useEffect(() => {
     const normalizeRoute = () => {
+      if (shouldBlockNavigation(window.location.hash)) return
       const hash = window.location.hash
       if (!hash || /^#\/owner\//.test(hash) || (!ownerSetupEnabled && /^#\/me(?:\/|$)/.test(hash))) {
         window.history.replaceState(null, "", buildRouteHash("profile", resolveProfileId(hash)))
