@@ -27,7 +27,7 @@ an ecosystem of related products built around the same owner-managed profile.
 - [x] Read aloud, a shortlist of available reading voices, pronunciation-focused Arabic speech text, speech cancellation/error handling, and Large text. Device voice quality still varies.
 - [x] Language and Large text preferences remembered on the viewer's device.
 - [x] Copy booking summary in the selected language, including exact dining requirements and a canonical profile link, with success feedback and a manual-copy fallback.
-- [x] A hidden owner-setup prototype for selecting foods and adding custom entries.
+- [x] Owner area frontend (behind `VITE_ENABLE_OWNER_SETUP`): one or several people per account, a profile page of section editors with a setup checklist and preview, opt-in date of birth and visibility controls, owner-written translations, band claiming by tapping the band (or with a code), and sharing with viewer/editor/admin roles per person. It runs against a local stand-in for the planned API.
 - [x] Profile/Places/My reviews navigation, Google Maps place selection when configured (or a manually entered place when it isn't, or when search can't find it), and device-local reviews with ratings, photos, and tags that can be edited or deleted.
 - [x] Noindex metadata on the prototype; automated build, type, lint, coverage, and mobile/desktop browser checks before Pages deployment.
 
@@ -35,9 +35,11 @@ an ecosystem of related products built around the same owner-managed profile.
 
 Profiles are bundled demo data. There is no production backend, owner authentication,
 activation service, payment flow, or cross-device profile editing. Unknown profile
-links deliberately fall back to the demo for now, with a prominent warning that the visitor is viewing a demo rather than that person's allergies. Owner-setup changes are held in
-memory and are not a durable account or profile-storage system. The feature is
-hidden unless `VITE_ENABLE_OWNER_SETUP=true` is set at build time.
+links deliberately fall back to the demo for now, with a prominent warning that the visitor is viewing a demo rather than that person's allergies. The owner area saves to a local
+stand-in (IndexedDB in this browser) shaped like the planned API in `docs/ARCHITECTURE.md`; it is not a
+durable, cross-device account system, sign-in is simulated with sample accounts, and invitation emails
+are not sent. It is hidden unless `VITE_ENABLE_OWNER_SETUP=true` is set at build time. Band links
+(`#/b/{bandId}`) resolve through the same stand-in.
 
 Reviews are local to the device, not a shared restaurant-review service. The
 booking summary excludes medicine and emergency details from its text, but its

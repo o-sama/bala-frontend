@@ -72,8 +72,15 @@ the standard handler signature (Fiber is not built on `net/http` at all).
 
 ```
 accounts         id (uuid), ory_identity_id (unique), created_at
-profiles         id (uuid), owner_account_id → accounts, status (draft|active|disabled),
-                 full_name, first_name, updated_at, version
+profiles         id (uuid), relationship (self|cared-for), self_account_id → accounts (nullable;
+                 at most one "self" profile per account), full_name, first_name,
+                 date_of_birth (nullable, opt-in), completed_sections (text[]), updated_at, version
+profile_members  profile_id → profiles, account_id → accounts, role (viewer|editor|admin)
+                 (pk profile_id + account_id; every profile keeps ≥ 1 admin)
+profile_visibility profile_id (pk), name_display (full|first), birth_display (hidden|age|date),
+                 show_epinephrine_location, show_contact_name, show_contact_phone, show_care_plan
+invites          id, email, invited_by → accounts, created_at
+invite_access    invite_id → invites, profile_id → profiles, role
 profile_foods    profile_id → profiles, food_id            (catalogue IDs, e.g. "walnut")
 custom_foods     id, profile_id, name (jsonb: language → text)
 profile_conditions / profile_sensitivities / profile_medicines
@@ -97,6 +104,13 @@ Notes:
 - **Band IDs are opaque and random** (≥ 128 bits, URL-safe). A scan or chip UID proves nothing about
   ownership; claiming requires the separate one-time **activation code**, stored only as a hash.
 - **One profile, many bands:** replacing a lost band disables the old ID and links the new one.
+- **Many profiles per account, many managers per profile:** roles live on `profile_members`, never in
+  URLs. An admin of one profile can be a viewer of another. The frontend's local stand-in
+  (`src/features/owner/owner-api.ts`) implements these rules and is the reference for the API.
+- **Free text** (custom foods, medicine reaction/notes, epinephrine location) is stored with its
+  original language plus translations; public responses keep a language → text map and the client
+  marks text shown in a language other than the reader's.
+- **Birth details:** with `birth_display = age` the public response carries only the age, never the date.
 - **Google place details are not stored**, only the place ID; a review has either a Google place ID or a user-entered manual place (matches the current prototype and
   Google's terms; details are fetched fresh for display).
 
@@ -107,9 +121,17 @@ Notes:
 GET    /v1/bands/{bandId}/profile          → public profile, or 404 when unknown/unclaimed/disabled
 
 # Owner (Ory session)
-GET    /v1/me/profile                      PUT /v1/me/profile
-POST   /v1/bands/claim                     { bandId, activationCode }
-POST   /v1/me/bands/{bandId}/disable       POST /v1/me/bands/{bandId}/replace { newBandId, activationCode }
+GET    /v1/me/profiles                     POST /v1/me/profiles { fullName, relationship }
+GET    /v1/me/profiles/{id}                DELETE /v1/me/profiles/{id}            (admin)
+PUT    /v1/me/profiles/{id}/{section}      { patch, expectedVersion }  (section: details, foods,
+                                           strict-needs, sensitivities, medicines, emergency, visibility)
+GET    /v1/me/profiles/{id}/bands          POST /v1/me/bands/{bandId}/disable     (admin)
+POST   /v1/bands/{bandId}/claim            { activationCode, profileId }          (admin of profileId)
+GET    /v1/me/profiles/{id}/members        PUT/DELETE /v1/me/profiles/{id}/members/{accountId}  (admin)
+POST   /v1/me/profiles/{id}/leave
+POST   /v1/me/invites                      { email, access: [{ profileId, role }] } (admin of each)
+GET    /v1/me/invites/{id}                 POST /v1/me/invites/{id}/accept         (invited email only)
+DELETE /v1/me/invites/{id}
 GET    /v1/me/reviews                      POST /v1/me/reviews
 PATCH  /v1/me/reviews/{id}                 DELETE /v1/me/reviews/{id}
 POST   /v1/me/reviews/{id}/photos          → { photoId, uploadUrl, expiresAt } (signed PUT URL)

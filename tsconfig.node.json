@@ -12,6 +12,5 @@
     "vitest.config.ts",
     "eslint.config.js",
     "playwright.config.ts",
-    "e2e/**/*.ts"
-  ]
+    "e2e/**/*.ts", "src/features/owner/owner-seed.ts"]
 }

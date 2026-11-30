@@ -50,6 +50,13 @@ describe("sharing", () => {
     expect(card.getByRole("link", { name: "Invite someone" })).toHaveAttribute("href", "#/me/sharing/invite")
   })
 
+  it("does not explain the admin rule when nobody else shares the profile", async () => {
+    renderArea(buildOwnerHash({ name: "person", personId: sam.id }))
+    const card = await sharingCard()
+    expect(await card.findByText("Alex Morgan")).toBeInTheDocument()
+    expect(card.queryByText(/needs at least one admin/)).not.toBeInTheDocument()
+  })
+
   it("creates an invite for the chosen people with viewer as the default role", async () => {
     const user = userEvent.setup()
     renderArea("#/me/sharing/invite")

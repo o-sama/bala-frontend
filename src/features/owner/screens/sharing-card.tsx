@@ -64,7 +64,7 @@ export function SharingCard({ person, language }: { person: Person; language: Su
               <span className="min-w-0 flex-1">
                 <span className="font-medium" dir="auto">{member.name}</span>{isSelf && <span className="ms-1 text-muted-foreground">{copy.sharing.you}</span>}
                 {member.email && <span className="block text-xs text-muted-foreground">{member.email}</span>}
-                {isAdmin && isLastAdmin && <span className="block text-xs text-muted-foreground">{copy.sharing.lastAdmin}</span>}
+                {isAdmin && isLastAdmin && members.length > 1 && <span className="block text-xs text-muted-foreground">{copy.sharing.lastAdmin}</span>}
               </span>
               {isAdmin && !isLastAdmin ? (
                 <Select items={roleItems} value={member.role} onValueChange={(next) => { if (next) void run(() => api.setRole(person.id, member.accountId, next as Role)) }}>

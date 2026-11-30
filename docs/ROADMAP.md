@@ -24,9 +24,9 @@ procurement, and successful locking are pending, not completed milestones.
 
 - [ ] Add authentication, account recovery, and authorization for profile ownership.
 - [ ] Make profile edits durable and available across devices.
-- [ ] Complete onboarding and editing for food allergies, custom foods, celiac requirements, sensitivities, medicine details, and optional emergency fields.
-- [ ] Let owners choose which optional personal information to publish.
-- [ ] Support owner-supplied translations of free-text fields and clearly identify original-language fallbacks.
+- [ ] Complete onboarding and editing for food allergies, custom foods, celiac requirements, sensitivities, medicine details, and optional emergency fields. *(Frontend built against a local stand-in; needs the backend.)*
+- [ ] Let owners choose which optional personal information to publish. *(Frontend built; needs the backend.)*
+- [ ] Support owner-supplied translations of free-text fields and clearly identify original-language fallbacks. *(Frontend built; needs the backend.)*
 - [ ] Expand the medicine and sensitivity catalogues as needed without mixing them into food-allergy categories.
 - [ ] Replace the demo fallback with a clear unavailable/disabled-profile state before using real customer bands.
 - [ ] Keep owner setup gated until account and persistence flows are ready.

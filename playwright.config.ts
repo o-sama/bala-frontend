@@ -12,7 +12,8 @@ export default defineConfig({
     { name: "desktop-chromium", use: { ...devices["Desktop Chrome"] } },
   ],
   webServer: {
-    command: "npm run preview -- --host 127.0.0.1 --port 4174 --strictPort",
-    url: "http://127.0.0.1:4174", reuseExistingServer: !process.env.CI,
+    // Builds its own copy with the owner area enabled; the deployable `dist` build keeps it off.
+    command: "VITE_ENABLE_OWNER_SETUP=true npx vite build --outDir dist-e2e --emptyOutDir && npx vite preview --outDir dist-e2e --host 127.0.0.1 --port 4174 --strictPort",
+    url: "http://127.0.0.1:4174", reuseExistingServer: !process.env.CI, timeout: 180_000,
   },
 })
