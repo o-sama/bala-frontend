@@ -12,9 +12,10 @@ import { translations } from "@/features/profile/translations"
 import { useViewerLanguage } from "@/app/viewer-preferences"
 import { useHashRoute } from "@/app/use-hash-route"
 
-// Scanning a band only needs the profile; reviews and maps load on demand.
+// Scanning a band only needs the profile; reviews, maps and the owner area load on demand.
 const PlacesPage = lazy(() => import("@/features/reviews/places-page").then((module) => ({ default: module.PlacesPage })))
 const ReviewsPage = lazy(() => import("@/features/reviews/reviews-page").then((module) => ({ default: module.ReviewsPage })))
+const OwnerSection = lazy(() => import("@/features/owner/owner-section").then((module) => ({ default: module.OwnerSection })))
 
 export function App() {
   const { route, profileId, profileSection, navigate } = useHashRoute(featureFlags.ownerSetup)
@@ -39,6 +40,7 @@ export function App() {
       <Suspense fallback={null}>
       {route === "places" && <PlacesPage key={profileId} profileId={profileId} language={language} onSaved={() => navigate("reviews")} />}
       {route === "reviews" && <ReviewsPage key={profileId} profileId={profileId} language={language} />}
+      {featureFlags.ownerSetup && route === "owner" && <OwnerSection language={language} />}
       {route === "profile" && (
         <PublicProfilePage
           profile={profile}
