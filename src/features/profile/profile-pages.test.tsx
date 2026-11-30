@@ -192,6 +192,14 @@ describe("profile priorities", () => {
     }
   })
 
+  it("lists custom food allergies on the staff allergy ticket", () => {
+    render(<StaffViewPage profile={demoProfile} language="en" section="food" onLanguageChange={handlers.onLanguageChange} onBack={handlers.onBack} />)
+    const ticket = screen.getByRole("region", { name: "Allergies — strict avoidance" })
+    expect(within(ticket).getByText("Kiwi")).toBeInTheDocument()
+    expect(within(ticket).getByText("Other food allergies")).toBeInTheDocument()
+    expect(within(ticket).getByText("Walnuts")).toBeInTheDocument()
+  })
+
   it("uses the emergency summary instead of a duplicate shortcut in staff mode", () => {
     render(<StaffViewPage profile={demoProfile} language="en" section="food" onLanguageChange={handlers.onLanguageChange} onBack={handlers.onBack} />)
 

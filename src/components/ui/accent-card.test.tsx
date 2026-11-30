@@ -8,7 +8,7 @@ describe("AccentCard", () => {
     render(<AccentCard aria-label="card" accent="alert">content</AccentCard>)
     const card = screen.getByRole("region", { name: "card" })
     expect(card.tagName).toBe("SECTION")
-    expect(card).toHaveClass("border-s-4", "border-border", "border-s-alert")
+    expect(card).toHaveClass("border-s-[3px]", "border-border", "border-s-alert")
   })
 
   it("keeps the stripe colour when the strong variant tints the whole border", () => {
@@ -16,6 +16,6 @@ describe("AccentCard", () => {
     render(<AccentCard as="div" data-testid="card" accent="medicine" emphasis="strong" className="text-medicine-ink">content</AccentCard>)
     const card = screen.getByTestId("card")
     expect(card.tagName).toBe("DIV")
-    expect(card).toHaveClass("border-2", "border-s-[6px]", "border-medicine-border/60", "border-s-medicine-border", "text-medicine-ink")
+    expect(card).toHaveClass("border-2", "border-s-4", "border-medicine-border/60", "border-s-medicine-border", "text-medicine-ink")
   })
 })

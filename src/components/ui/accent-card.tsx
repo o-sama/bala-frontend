@@ -3,12 +3,12 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 
-const accentCardVariants = cva("overflow-hidden rounded-2xl bg-card shadow-sm", {
+const accentCardVariants = cva("overflow-hidden rounded-2xl bg-card", {
   variants: {
     /** standard: visitor-facing sections. strong: staff boards that must stand out at a glance. */
     emphasis: {
-      standard: "border border-s-4 border-border",
-      strong: "border-2 border-s-[6px]",
+      standard: "border border-s-[3px] border-border",
+      strong: "border-2 border-s-4",
     },
     // Stripe colours are applied last via compoundVariants: tailwind-merge drops a border-s colour
     // that comes before a general border colour, so the stripe must follow any border tint.

@@ -5,7 +5,6 @@ import { getCustomFoodAllergies } from "@/features/profile/custom-food-allergies
 import { FoodIcon } from "@/features/profile/food-icon"
 import { groupSelectedFoods, type PublicProfile } from "@/features/profile/profile-data"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
-import { AccentCard } from "@/components/ui/accent-card"
 
 interface FoodAllergyBoardProps {
   profile: PublicProfile
@@ -13,7 +12,7 @@ interface FoodAllergyBoardProps {
 }
 
 // break-word (not the panel's "anywhere") keeps short words like "Arachides" whole while still wrapping long ones.
-const chipClassName = "inline-flex min-h-11 max-w-full items-center gap-2 rounded-xl bg-muted/60 py-1 pe-3 ps-1 text-base font-bold leading-tight [overflow-wrap:break-word] @[34rem]/allergies:text-lg"
+const chipClassName = "inline-flex min-h-11 max-w-full items-center gap-2 rounded-xl bg-muted py-1 pe-3 ps-1 text-[1.05rem] font-bold leading-tight tracking-tight font-stretch-[88%] [overflow-wrap:break-word] @[34rem]/allergies:text-lg"
 
 /** Every strict food allergy in one card: one row per family, labelled once, with each food as a chip. */
 export function FoodAllergyBoard({ profile, language }: FoodAllergyBoardProps) {
@@ -23,12 +22,11 @@ export function FoodAllergyBoard({ profile, language }: FoodAllergyBoardProps) {
   if (groups.length === 0 && customAllergies.length === 0) return null
 
   return (
-    <AccentCard accent="alert" aria-labelledby="food-allergy-board-heading" className="@container/allergies">
-      <header className="flex items-center gap-3 border-b border-border px-5 py-4">
-        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-alert text-white">
-          <ShieldAlert aria-hidden="true" className="size-5" />
-        </span>
-        <h2 id="food-allergy-board-heading" className="text-lg font-bold leading-tight text-alert">
+    <section aria-labelledby="food-allergy-board-heading" className="@container/allergies overflow-hidden rounded-2xl border border-border bg-card">
+      {/* Same red header as the staff ticket, so both views read as one object. */}
+      <header className="bg-alert px-5 py-3.5 text-white">
+        <h2 id="food-allergy-board-heading" className="flex items-center gap-2.5 text-xl font-bold leading-tight font-stretch-[88%]">
+          <ShieldAlert aria-hidden="true" className="size-6 shrink-0" />
           {copy.staffAllergiesHeading}
         </h2>
       </header>
@@ -59,6 +57,6 @@ export function FoodAllergyBoard({ profile, language }: FoodAllergyBoardProps) {
           </div>
         )}
       </dl>
-    </AccentCard>
+    </section>
   )
 }

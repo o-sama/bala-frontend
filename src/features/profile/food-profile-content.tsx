@@ -15,10 +15,9 @@ import { AccentCard } from "@/components/ui/accent-card"
 interface FoodProfileContentProps {
   profile: PublicProfile
   language: SupportedLanguage
-  showEyebrow: boolean
 }
 
-export function FoodProfileContent({ profile, language, showEyebrow }: FoodProfileContentProps) {
+export function FoodProfileContent({ profile, language }: FoodProfileContentProps) {
   const copy = translations[language]
   const dietaryConditions = getSelectedDietaryConditions(profile.dietaryConditionIds)
   const sensitivities = getSelectedSensitivities(profile.sensitivityIds)
@@ -26,7 +25,6 @@ export function FoodProfileContent({ profile, language, showEyebrow }: FoodProfi
   return (
     <div className="space-y-6">
       <section className="space-y-2">
-        {showEyebrow && <p className="eyebrow">{copy.foodAllergies}</p>}
         <h2 id="profile-heading" className="text-3xl font-bold leading-tight tracking-tight text-foreground">
           {copy.profileHeading}
         </h2>

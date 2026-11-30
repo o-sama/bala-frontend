@@ -1,50 +1,57 @@
-import { ShieldAlert, TriangleAlert } from "lucide-react"
+import { ShieldAlert, TriangleAlert, UtensilsCrossed } from "lucide-react"
 
+import { bookingCopy } from "@/features/profile/booking-copy"
 import { FoodIcon } from "@/features/profile/food-icon"
 import type { Food } from "@/features/profile/profile-data"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
-import { cn } from "@/lib/utils"
-import { AccentCard } from "@/components/ui/accent-card"
 
 interface StaffAllergyBoardProps {
   foods: Food[]
+  /** Owner-entered foods outside the catalogue, already localized. */
+  customAllergies: { id: string; text: string; language: string }[]
   language: SupportedLanguage
 }
 
-export function StaffAllergyBoard({ foods, language }: StaffAllergyBoardProps) {
+/** Kitchen allergy ticket: red header, large condensed food names, perforated rows and a torn edge. */
+export function StaffAllergyBoard({ foods, customAllergies, language }: StaffAllergyBoardProps) {
   const copy = translations[language]
 
   return (
-    <AccentCard emphasis="strong" accent="primary" aria-labelledby="strict-allergies-heading">
-      <header className="border-b border-border px-5 py-5">
-        <h2 id="strict-allergies-heading" className="flex items-start gap-3 text-2xl font-bold leading-tight text-primary">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
-            <ShieldAlert className="size-6" />
-          </span>
-          {copy.staffAllergiesHeading}
-        </h2>
-      </header>
-      <div className="grid grid-cols-2 gap-px bg-border">
-        {foods.map((food, index) => (
-          <div
-            key={food.id}
-            className={cn(
-              "flex min-h-32 flex-col items-center justify-center gap-2 bg-card px-3 py-4 text-center text-foreground",
-              foods.length % 2 === 1 && index === foods.length - 1 && "col-span-2",
-            )}
-          >
-            <FoodIcon foodId={food.id} />
-            <span className="text-xl font-bold leading-tight">{copy.foods[food.id]}</span>
-            <span className="text-xs font-semibold text-muted-foreground">
-              {copy.families[food.familyId]}
-            </span>
-          </div>
-        ))}
-      </div>
-      <p className="flex items-center justify-center gap-2 bg-alert px-5 py-4 text-center text-xl font-bold leading-tight text-white">
-        <TriangleAlert aria-hidden="true" className="size-6 shrink-0" />
-        {copy.staffAvoidanceInstruction}
-      </p>
-    </AccentCard>
+    <div className="ticket-shadow">
+      <section className="ticket" aria-labelledby="strict-allergies-heading">
+        <header className="rounded-t-2xl bg-alert px-5 py-4 text-white">
+          <h2 id="strict-allergies-heading" className="flex items-center gap-3 text-2xl font-bold leading-tight font-stretch-[85%]">
+            <ShieldAlert aria-hidden="true" className="size-7 shrink-0" />
+            {copy.staffAllergiesHeading}
+          </h2>
+        </header>
+        <ul className="grid grid-cols-1 px-3 min-[22rem]:grid-cols-2">
+          {foods.map((food) => (
+            <li key={food.id} className="flex min-w-0 items-center gap-3 border-b border-dashed border-border px-2 py-3">
+              <FoodIcon foodId={food.id} className="size-9" />
+              <div className="min-w-0">
+                <p className="ticket-food">{copy.foods[food.id]}</p>
+                <p className="text-xs font-medium text-muted-foreground">{copy.families[food.familyId]}</p>
+              </div>
+            </li>
+          ))}
+          {customAllergies.map((allergy) => (
+            <li key={allergy.id} className="flex min-w-0 items-center gap-3 border-b border-dashed border-border px-2 py-3">
+              <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-primary">
+                <UtensilsCrossed className="size-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="ticket-food" lang={allergy.language} dir="auto">{allergy.text}</p>
+                <p className="text-xs font-medium text-muted-foreground">{bookingCopy[language].otherAllergies}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p className="flex items-center gap-2 px-5 pb-3 pt-4 text-xl font-bold leading-tight text-alert">
+          <TriangleAlert aria-hidden="true" className="size-6 shrink-0" />
+          {copy.staffAvoidanceInstruction}
+        </p>
+      </section>
+    </div>
   )
 }

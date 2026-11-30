@@ -46,26 +46,26 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   --background: #ffffff;
-  --foreground: #173f37;
+  --foreground: #10261f;
   --card: #ffffff;
-  --card-foreground: #173f37;
-  --primary: #17483e;
+  --card-foreground: #10261f;
+  --primary: #123b30;
   --primary-foreground: #ffffff;
-  --secondary-foreground: #425f56;
-  --muted: #edf2ed;
-  --muted-foreground: #60766d;
-  --border: #d9e1db;
-  --ring: #557f70;
-  --canvas: #edf0e8;
-  --warm-white: #fffcf7;
-  --alert: #9b3f31;
+  --secondary-foreground: #3d554d;
+  --muted: #eef2ef;
+  --muted-foreground: #586c64;
+  --border: #d7dfda;
+  --ring: #2f6b58;
+  --canvas: #e8ede9;
+  --warm-white: #f5f8f6;
+  --alert: #b1132b;
   --nut-panel: #fff0e9;
   --nut-icon: #f6ede3;
   --nut-ink: #77362c;
   --peanut-panel: #f1f6e9;
   --peanut-icon: #edf2e5;
   --peanut-ink: #4f6c2d;
-  --selected: #eaf2ed;
+  --selected: #e5efea;
   --sensitivity-panel: #fff7dc;
   --sensitivity-border: #e7c96b;
   --sensitivity-ink: #665014;
@@ -75,6 +75,8 @@
   --condition-panel: #eaf4ff;
   --condition-border: #9fc4df;
   --condition-ink: #234f68;
+  --strap: #123b30;
+  --strap-edge: #2c5a4c;
 }
 
 * {
@@ -109,15 +111,85 @@ label[for] {
   border: 1px solid var(--border);
   border-radius: 1.75rem;
   background: var(--background);
-  box-shadow: 0 18px 55px rgb(23 63 55 / 0.08);
 }
 
+/* Section labels stay sentence case: tracked all-caps labels read as template chrome. */
 .eyebrow {
   color: var(--muted-foreground);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/*
+ * The profile band: the on-screen twin of the physical wristband. A stitched strap with the
+ * NFC chip at the start and strap holes at the end. It is the page's one bold element.
+ */
+.profile-band {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem 1rem 1rem;
+  border-radius: 2.75rem;
+  background: var(--strap);
+  color: #fff;
+  outline: 1.5px dashed rgb(255 255 255 / .22);
+  outline-offset: -7px;
+}
+
+.profile-band[data-tone="medicine"] { --strap: var(--medicine-ink); --strap-edge: #5b4c8f; }
+
+.band-chip {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 999px;
+  background: var(--strap-edge);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .18);
+}
+
+/* Ticket food names: condensed signage cut. Arabic has no condensed width, so it steps down a size. */
+.ticket-food {
+  color: var(--foreground);
+  font-size: clamp(1.2rem, 0.95rem + 1.1vw, 1.5rem);
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-stretch: 80%;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  overflow-wrap: break-word;
+}
+
+:lang(ar) .ticket-food { font-size: 1.25rem; line-height: 1.35; }
+
+/* The page's single orchestrated moment: the chip's signal arcs pulse outward once, like a tap. */
+.band-signal path {
+  opacity: 0;
+  animation: band-signal 1.4s ease-out forwards;
+}
+.band-signal path:nth-child(2) { animation-delay: .15s; }
+.band-signal path:nth-child(3) { animation-delay: .3s; }
+
+@keyframes band-signal {
+  0% { opacity: 0; transform: translateX(-3px); }
+  45% { opacity: 1; transform: none; }
+  100% { opacity: .85; transform: none; }
+}
+
+/* Kitchen ticket: paper with a torn zigzag bottom edge; the wrapper's drop-shadow follows the tear. */
+.ticket-shadow {
+  filter: drop-shadow(0 1px 1px rgb(16 38 31 / .14)) drop-shadow(0 8px 18px rgb(16 38 31 / .08));
+}
+
+.ticket {
+  --tear: 9px;
+  padding-bottom: var(--tear);
+  background: var(--card);
+  border-radius: 1rem 1rem 0 0;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(2 * var(--tear)) var(--tear) repeat-x,
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tear)) no-repeat;
 }
 
 .profile-body,
@@ -189,6 +261,8 @@ label[for] {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .band-signal path { animation: none; opacity: .85; }
+
   *,
   *::before,
   *::after {
@@ -256,7 +330,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   padding: 2rem 1.25rem;
   border: 1px solid var(--border);
   border-radius: 1.5rem;
-  background: linear-gradient(135deg, var(--selected), var(--warm-white));
+  background: var(--warm-white);
   text-align: center;
 }
 

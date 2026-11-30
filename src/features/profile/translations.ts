@@ -25,6 +25,8 @@ interface Copy {
   cannotAccommodate: string
   unlistedNotice: string
   lastUpdated: string
+  /** Count of strict food allergies shown on the profile band; a function so each language can pluralize. */
+  foodAllergyCount: (count: number) => string
   staffEyebrow: string
   staffHeading: string
   medicalStaffEyebrow: string
@@ -87,6 +89,7 @@ export const translations: Record<SupportedLanguage, Copy> = {
     cannotAccommodate: "Tell me if my meal cannot be prepared to meet these needs.",
     unlistedNotice: "Foods not listed here have not been marked as safe.",
     lastUpdated: "Last updated",
+    foodAllergyCount: (count) => `${count} food ${count === 1 ? "allergy" : "allergies"}`,
     staffEyebrow: "Please show the kitchen",
     staffHeading: "I am allergic to these foods.",
     medicalStaffEyebrow: "Please show medical personnel",
@@ -164,6 +167,7 @@ export const translations: Record<SupportedLanguage, Copy> = {
     cannotAccommodate: "Dites-moi si mon repas ne peut pas être préparé selon ces besoins.",
     unlistedNotice: "Les aliments absents de cette liste ne sont pas indiqués comme sûrs.",
     lastUpdated: "Dernière mise à jour",
+    foodAllergyCount: (count) => `${count} ${count === 1 ? "allergie alimentaire" : "allergies alimentaires"}`,
     staffEyebrow: "Veuillez montrer à la cuisine",
     staffHeading: "Je suis allergique à ces aliments.",
     medicalStaffEyebrow: "Veuillez montrer au personnel médical",
@@ -241,6 +245,7 @@ export const translations: Record<SupportedLanguage, Copy> = {
     cannotAccommodate: "Dígame si mi comida no puede prepararse de acuerdo con estas necesidades.",
     unlistedNotice: "Los alimentos que no aparecen aquí no se han marcado como seguros.",
     lastUpdated: "Última actualización",
+    foodAllergyCount: (count) => `${count} ${count === 1 ? "alergia alimentaria" : "alergias alimentarias"}`,
     staffEyebrow: "Muestre esto a la cocina",
     staffHeading: "Soy alérgico a estos alimentos.",
     medicalStaffEyebrow: "Muestre esto al personal médico",
@@ -318,6 +323,7 @@ export const translations: Record<SupportedLanguage, Copy> = {
     cannotAccommodate: "أخبرني إذا تعذّر تحضير وجبتي وفق هذه الاحتياجات.",
     unlistedNotice: "الأطعمة غير المذكورة هنا لم تُحدَّد على أنها آمنة.",
     lastUpdated: "آخر تحديث",
+    foodAllergyCount: (count) => `حساسيات غذائية: ${count}`,
     staffEyebrow: "يرجى عرضه على المطبخ",
     staffHeading: "لدي حساسية تجاه هذه الأطعمة.",
     medicalStaffEyebrow: "يرجى عرضه على الطاقم الطبي",
@@ -395,6 +401,7 @@ export const translations: Record<SupportedLanguage, Copy> = {
     cannotAccommodate: "Yemeğim bu ihtiyaçlara uygun olarak hazırlanamayacaksa lütfen bana söyleyin.",
     unlistedNotice: "Burada listelenmeyen yiyecekler güvenli olarak işaretlenmemiştir.",
     lastUpdated: "Son güncelleme",
+    foodAllergyCount: (count) => `${count} gıda alerjisi`,
     staffEyebrow: "Lütfen mutfağa gösterin",
     staffHeading: "Bu yiyeceklere alerjim var.",
     medicalStaffEyebrow: "Lütfen sağlık personeline gösterin",

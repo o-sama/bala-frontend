@@ -10,9 +10,11 @@ import { CommunicationTools } from "@/features/profile/communication-tools"
 import { DemoFallbackNotice } from "@/features/profile/demo-fallback-notice"
 import { EmergencyInfoSection } from "@/features/profile/emergency-info-section"
 import { EmergencySummary } from "@/features/profile/emergency-summary"
+import { ProfileBand } from "@/features/profile/profile-band"
+import { getCustomFoodAllergies } from "@/features/profile/custom-food-allergies"
 import { FoodProfileContent } from "@/features/profile/food-profile-content"
 import { MedicineAllergySection } from "@/features/profile/medicine-allergy-section"
-import { getSelectedMedicineAllergies, type PublicProfile } from "@/features/profile/profile-data"
+import { getSelectedMedicineAllergies, groupSelectedFoods, type PublicProfile } from "@/features/profile/profile-data"
 import { getProfileSpeechText } from "@/features/profile/profile-speech-text"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
 
@@ -41,6 +43,8 @@ export function PublicProfilePage({
   const medicineAllergies = getSelectedMedicineAllergies(profile.medicineAllergyIds)
   const hasMedicineTab = medicineAllergies.length > 0
   const visibleSection = hasMedicineTab ? activeSection : "food"
+  const strictFoodAllergyCount =
+    groupSelectedFoods(profile.selectedFoodIds).flatMap((group) => group.foods).length + getCustomFoodAllergies(profile, language).length
   const date = new Intl.DateTimeFormat(copy.locale, { dateStyle: "medium" }).format(
     new Date(`${profile.updatedAt}T12:00:00`),
   )
@@ -55,15 +59,10 @@ export function PublicProfilePage({
 
       {isDemoFallback && <DemoFallbackNotice language={language} />}
 
-      <section className="flex items-center gap-3" aria-label="Profile owner">
-        <div className="grid size-11 place-items-center rounded-full bg-muted text-lg font-bold text-primary">
-          {profile.firstName.at(0)}
-        </div>
-        <div>
-          <h1 className="font-bold text-foreground">{profile.fullName}</h1>
-          <p className="text-xs text-muted-foreground">{copy.lastUpdated}: {date}</p>
-        </div>
-      </section>
+      <ProfileBand name={profile.fullName} headingId="profile-name">
+        <p className="font-semibold">{copy.foodAllergyCount(strictFoodAllergyCount)}</p>
+        <p className="text-xs text-white/70">{copy.lastUpdated}: {date}</p>
+      </ProfileBand>
 
       {profile.emergencyInfo && <EmergencySummary emergencyInfo={profile.emergencyInfo} language={language} />}
 
@@ -104,7 +103,7 @@ export function PublicProfilePage({
               </TabsTrigger>
             </TabsList>
             <TabsContent value="food">
-              <FoodProfileContent profile={profile} language={language} showEyebrow={false} />
+              <FoodProfileContent profile={profile} language={language} />
             </TabsContent>
             <TabsContent value="medicine">
               <div className="profile-body">
@@ -114,7 +113,7 @@ export function PublicProfilePage({
             </TabsContent>
           </Tabs>
         ) : (
-          <FoodProfileContent profile={profile} language={language} showEyebrow />
+          <FoodProfileContent profile={profile} language={language} />
         )}
       </div>
 

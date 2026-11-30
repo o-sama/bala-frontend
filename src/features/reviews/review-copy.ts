@@ -3,15 +3,12 @@ import type { ReviewErrorCode } from "./review-data"
 
 export interface ReviewCopy {
   nav: { label: string; profile: string; places: string; reviews: string }
-  placesEyebrow: string
   placesHeading: string
   placesIntro: string
-  tipsEyebrow: string
   tipsHeading: string
   tipsStory: string
   tipsTags: string
   tipsAllergy: string
-  reviewsEyebrow: string
   reviewsHeading: string
   reviewsIntro: string
   writeReview: string
@@ -74,15 +71,12 @@ export interface ReviewCopy {
 
 const en: ReviewCopy = {
   nav: { label: "Main navigation", profile: "Profile", places: "Places", reviews: "My reviews" },
-  placesEyebrow: "Out in the world",
   placesHeading: "Places & experiences",
   placesIntro: "A memorable meal, a thoughtful team, a place worth returning to. Keep your experiences close.",
-  tipsEyebrow: "A little detail goes a long way",
   tipsHeading: "What stood out?",
   tipsStory: "Tell the story of your visit. Did staff listen, answer questions, or help you find something that worked for you?",
   tipsTags: "Use tags to remember the things that matter, like “Knowledgeable staff”, “Date night”, or “Would return”.",
   tipsAllergy: "Allergy accommodation reflects your experience on that visit. Leave it unassessed when it doesn’t apply.",
-  reviewsEyebrow: "Your place journal",
   reviewsHeading: "My reviews",
   reviewsIntro: "Good finds. Honest experiences. All in one place.",
   writeReview: "Write a review",
@@ -164,15 +158,12 @@ const en: ReviewCopy = {
 
 const fr: ReviewCopy = {
   nav: { label: "Navigation principale", profile: "Profil", places: "Lieux", reviews: "Mes avis" },
-  placesEyebrow: "Sorties",
   placesHeading: "Lieux et expériences",
   placesIntro: "Un repas mémorable, une équipe attentionnée, un endroit où revenir. Gardez vos expériences à portée de main.",
-  tipsEyebrow: "Les détails comptent",
   tipsHeading: "Qu’avez-vous remarqué ?",
   tipsStory: "Racontez votre visite. L’équipe vous a-t-elle écouté, a-t-elle répondu à vos questions ou vous a-t-elle aidé à trouver une option adaptée ?",
   tipsTags: "Utilisez des étiquettes pour retenir l’essentiel, comme « Équipe compétente », « Soirée en amoureux » ou « J’y retournerais ».",
   tipsAllergy: "L’accueil des allergies reflète votre expérience lors de cette visite. Laissez « Non évalué » si cela ne s’applique pas.",
-  reviewsEyebrow: "Votre carnet de lieux",
   reviewsHeading: "Mes avis",
   reviewsIntro: "De bonnes adresses. Des expériences honnêtes. Au même endroit.",
   writeReview: "Rédiger un avis",
@@ -254,15 +245,12 @@ const fr: ReviewCopy = {
 
 const es: ReviewCopy = {
   nav: { label: "Navegación principal", profile: "Perfil", places: "Lugares", reviews: "Mis reseñas" },
-  placesEyebrow: "Por el mundo",
   placesHeading: "Lugares y experiencias",
   placesIntro: "Una comida memorable, un equipo atento, un lugar al que volver. Guarde sus experiencias a mano.",
-  tipsEyebrow: "Los detalles importan",
   tipsHeading: "¿Qué destacó?",
   tipsStory: "Cuente cómo fue su visita. ¿El personal le escuchó, respondió sus preguntas o le ayudó a encontrar algo adecuado para usted?",
   tipsTags: "Use etiquetas para recordar lo importante, como «Personal informado», «Cena especial» o «Volvería».",
   tipsAllergy: "La atención a alergias refleja su experiencia en esa visita. Déjela sin evaluar si no corresponde.",
-  reviewsEyebrow: "Su diario de lugares",
   reviewsHeading: "Mis reseñas",
   reviewsIntro: "Buenos hallazgos. Experiencias sinceras. Todo en un solo lugar.",
   writeReview: "Escribir una reseña",
@@ -344,15 +332,12 @@ const es: ReviewCopy = {
 
 const ar: ReviewCopy = {
   nav: { label: "التنقل الرئيسي", profile: "الملف", places: "الأماكن", reviews: "مراجعاتي" },
-  placesEyebrow: "خارج المنزل",
   placesHeading: "أماكن وتجارب",
   placesIntro: "وجبة لا تُنسى، فريق متفهّم، مكان يستحق العودة إليه. احتفظ بتجاربك قريبة منك.",
-  tipsEyebrow: "التفاصيل الصغيرة تصنع الفرق",
   tipsHeading: "ما الذي لفت انتباهك؟",
   tipsStory: "احكِ قصة زيارتك. هل أصغى إليك الموظفون، أو أجابوا عن أسئلتك، أو ساعدوك في إيجاد ما يناسبك؟",
   tipsTags: "استخدم الوسوم لتتذكر ما يهمك، مثل «موظفون مطّلعون» أو «عشاء مميز» أو «سأعود».",
   tipsAllergy: "يعكس تقييم مراعاة الحساسية تجربتك في تلك الزيارة. اتركه دون تقييم إذا لم ينطبق.",
-  reviewsEyebrow: "دفتر أماكنك",
   reviewsHeading: "مراجعاتي",
   reviewsIntro: "اكتشافات جيدة. تجارب صادقة. كلها في مكان واحد.",
   writeReview: "اكتب مراجعة",
@@ -434,15 +419,12 @@ const ar: ReviewCopy = {
 
 const tr: ReviewCopy = {
   nav: { label: "Ana gezinme", profile: "Profil", places: "Mekânlar", reviews: "Yorumlarım" },
-  placesEyebrow: "Dışarıda",
   placesHeading: "Mekânlar ve deneyimler",
   placesIntro: "Unutulmaz bir yemek, ilgili bir ekip, yeniden gidilecek bir yer. Deneyimlerinizi yanınızda tutun.",
-  tipsEyebrow: "Küçük ayrıntılar fark yaratır",
   tipsHeading: "Öne çıkan neydi?",
   tipsStory: "Ziyaretinizi anlatın. Çalışanlar sizi dinledi mi, sorularınızı yanıtladı mı, size uygun bir seçenek bulmanıza yardım etti mi?",
   tipsTags: "Önemli olanı hatırlamak için etiketler kullanın: “Bilgili ekip”, “Özel akşam” ya da “Yine giderim” gibi.",
   tipsAllergy: "Alerji desteği puanı o ziyaretteki deneyiminizi yansıtır. Uygun değilse değerlendirmeden bırakın.",
-  reviewsEyebrow: "Mekân günlüğünüz",
   reviewsHeading: "Yorumlarım",
   reviewsIntro: "İyi keşifler. Dürüst deneyimler. Hepsi tek bir yerde.",
   writeReview: "Yorum yaz",

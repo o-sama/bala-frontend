@@ -6,10 +6,12 @@ import type { ProfileSection } from "@/app/use-hash-route"
 import { Button } from "@/components/ui/button"
 import { BookingSummaryButton } from "@/features/profile/booking-summary-button"
 import { CommunicationTools } from "@/features/profile/communication-tools"
-import { CustomFoodAllergySection } from "@/features/profile/custom-food-allergy-section"
+import { getCustomFoodAllergies } from "@/features/profile/custom-food-allergies"
 import { DemoFallbackNotice } from "@/features/profile/demo-fallback-notice"
 import { EmergencyInfoSection } from "@/features/profile/emergency-info-section"
 import { EmergencySummary } from "@/features/profile/emergency-summary"
+import { ProfileBand } from "@/features/profile/profile-band"
+import { BalaWordmark } from "@/features/profile/bala-wordmark"
 import { LanguageSelect } from "@/features/profile/language-select"
 import {
   getSelectedDietaryConditions,
@@ -50,7 +52,7 @@ export function StaffViewPage({ profile, language, onLanguageChange, section = "
 
   return (
     <main
-      className={`phone-panel bg-warm-white space-y-6 ${isLargeText ? "large-text-mode" : ""}`}
+      className={`phone-panel space-y-6 ${isLargeText ? "large-text-mode" : ""}`}
       dir={copy.direction}
       aria-labelledby="staff-heading"
     >
@@ -64,18 +66,15 @@ export function StaffViewPage({ profile, language, onLanguageChange, section = "
 
       {isDemoFallback && <DemoFallbackNotice language={language} />}
 
-      <section
-        className={cn(
-          "rounded-2xl bg-primary px-5 py-4 text-primary-foreground shadow-sm",
-          visibleSection === "medicine" && "bg-medicine-ink",
-        )}
-      >
-        <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] opacity-80">
-          {visibleSection === "medicine" ? <Pill className="size-5" /> : <TriangleAlert className="size-5" />}
+      <ProfileBand
+        name={profile.fullName}
+        headingId="staff-heading"
+        tone={visibleSection === "medicine" ? "medicine" : "primary"}
+        label={<>
+          {visibleSection === "medicine" ? <Pill aria-hidden="true" className="size-4" /> : <TriangleAlert aria-hidden="true" className="size-4" />}
           {visibleSection === "medicine" ? copy.medicalStaffEyebrow : copy.staffEyebrow}
-        </p>
-        <h1 id="staff-heading" className="mt-2 text-xl font-bold">{profile.fullName}</h1>
-      </section>
+        </>}
+      />
 
       <CommunicationTools
         key={`${profile.id}:${visibleSection}:${language}`}
@@ -92,9 +91,9 @@ export function StaffViewPage({ profile, language, onLanguageChange, section = "
       <div className="staff-content">
         <div className="space-y-6">
 
-          {visibleSection === "food" && <StaffAllergyBoard foods={selectedFoods} language={language} />}
-
-          {visibleSection === "food" && <CustomFoodAllergySection profile={profile} language={language} />}
+          {visibleSection === "food" && (
+            <StaffAllergyBoard foods={selectedFoods} customAllergies={getCustomFoodAllergies(profile, language)} language={language} />
+          )}
 
           {visibleSection === "food" && dietaryConditions.length > 0 && (
             <StaffDietaryConditionBoard dietaryConditions={dietaryConditions} language={language} />
@@ -132,7 +131,7 @@ export function StaffViewPage({ profile, language, onLanguageChange, section = "
 
       <footer className="flex items-center justify-between border-t border-border pt-6 font-bold text-foreground">
         <span>{copy.thankYou}</span>
-        <span>Bala <span className="text-xs uppercase tracking-widest text-muted-foreground">app</span></span>
+        <BalaWordmark className="[&>span]:text-xl" />
       </footer>
     </main>
   )
