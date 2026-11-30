@@ -23,6 +23,9 @@ test.beforeEach(async ({ page }) => {
 test("keeps the demo fallback and hides owner setup", async ({ page }) => {
   await page.goto("/#/p/nonexistent-demo")
   await expect(page.getByText("Alex Morgan", { exact: true })).toBeVisible()
+  await expect(page.getByRole("alert")).toContainText("You are viewing a demo")
+  await page.goto("/#/p/alex-demo")
+  await expect(page.getByRole("alert")).toHaveCount(0)
   await page.goto("/#/owner/talia")
   await expect(page.getByText("Talia", { exact: true })).toBeVisible()
   await expect(page).toHaveURL(/#\/p\/talia$/)
@@ -68,8 +71,13 @@ test("staff allergies precede emergency information and shortcut keeps the route
   const emergencyBox = await emergency.boundingBox()
   if (page.viewportSize()!.width < 900) expect(allergyBox!.y).toBeLessThan(emergencyBox!.y)
   else expect(allergyBox!.x).toBeLessThan(emergencyBox!.x)
-  await page.getByRole("link", { name: "Emergency information", exact: true }).click()
-  await expect(emergency).toBeFocused()
+  // The compact summary (and its shortcut) only exists on narrow screens; wide screens show the full card beside the allergies.
+  if (page.viewportSize()!.width < 900) {
+    await page.getByRole("link", { name: "All emergency details", exact: true }).click()
+    await expect(emergency).toBeFocused()
+  } else {
+    await expect(page.getByRole("complementary", { name: "Emergency information" })).toBeHidden()
+  }
   await expect(page).toHaveURL(/staff\/food$/)
 })
 
@@ -90,7 +98,7 @@ test("tab changes cancel old speech and read only the selected profile section",
 
 test("emergency card aligns with the first content card on wide screens", async ({ page }) => {
   await page.goto("/#/p/alex-demo")
-  const firstAllergy = page.getByRole("group", { name: "Food allergies", exact: true }).locator(":scope > div").first()
+  const firstAllergy = page.getByRole("group", { name: "Food allergies", exact: true }).locator(":scope > *").first()
   const emergency = page.locator(".profile-body > section[aria-labelledby='emergency-heading']")
   const allergyBox = await firstAllergy.boundingBox()
   const emergencyBox = await emergency.boundingBox()

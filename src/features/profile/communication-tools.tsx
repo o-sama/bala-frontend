@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
-import { AudioLines, SlidersHorizontal, Square, Type } from "lucide-react"
+import { AudioLines, Square, Type } from "lucide-react"
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
 import { interactionCopy } from "@/features/profile/interaction-copy"
 import { getRecommendedVoices, getVoicesWhenReady, selectBestVoice, speechRates } from "@/features/profile/speech-synthesis"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
+import { cn } from "@/lib/utils"
 
 interface CommunicationToolsProps {
   children?: ReactNode
@@ -26,6 +27,7 @@ export function CommunicationTools({ language, speechText, isLargeText, onLargeT
   const speechRequestId = useRef(0)
   const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window && "SpeechSynthesisUtterance" in window
   const matchingVoices = getRecommendedVoices(voices, copy.locale)
+  const hasVoiceChoice = matchingVoices.length > 1
 
   useEffect(() => {
     if (!canSpeak) return
@@ -89,33 +91,41 @@ export function CommunicationTools({ language, speechText, isLargeText, onLargeT
   return (
     <section className="space-y-2" aria-label={copy.communicationTools}>
       <div className="communication-toolbar">
-        <Button variant="outline" className="text-sm" onClick={() => {
-          if (!canSpeak) return
-          if (isSpeaking) stopSpeech()
-          else void startSpeech()
-        }} disabled={!canSpeak} aria-pressed={isSpeaking}>
-          {isSpeaking ? <Square className="size-4" /> : <AudioLines className="size-4" />}
-          {isSpeaking ? copy.stopReading : copy.readAloud}
-        </Button>
+        {/* The voice picker is joined to Read aloud so it reads as that button's setting, not a separate control. */}
+        <div role="group" aria-label={copy.readAloud} className="inline-flex max-w-full">
+          <Button
+            variant="outline"
+            className={cn("text-sm", hasVoiceChoice && "rounded-e-none")}
+            onClick={() => {
+              if (!canSpeak) return
+              if (isSpeaking) stopSpeech()
+              else void startSpeech()
+            }}
+            disabled={!canSpeak}
+            aria-pressed={isSpeaking}
+          >
+            {isSpeaking ? <Square aria-hidden="true" className="size-4" /> : <AudioLines aria-hidden="true" className="size-4" />}
+            {isSpeaking ? copy.stopReading : copy.readAloud}
+          </Button>
+          {hasVoiceChoice && (
+            <Select dir={copy.direction} value={voiceUri || "automatic"} onValueChange={(value) => {
+              stopSpeech()
+              setVoiceUri(value === "automatic" ? "" : value)
+              setError("")
+            }}>
+              <SelectTrigger aria-label={controls.voice} title={controls.voice} className="-ms-px h-11 min-w-0 max-w-48 rounded-xl rounded-s-none text-sm">
+                <span className="min-w-0 truncate text-muted-foreground"><SelectValue /></span>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="automatic">{controls.automaticVoice}</SelectItem>
+                {matchingVoices.map((voice) => <SelectItem key={voice.voiceURI} value={voice.voiceURI}>{voice.name} ({voice.lang})</SelectItem>)}
+              </SelectContent>
+            </Select>
+          )}
+        </div>
         <Button variant="outline" className="text-sm" onClick={() => onLargeTextChange(!isLargeText)} aria-pressed={isLargeText}>
-          <Type className="size-4" />{copy.largeText}
+          <Type aria-hidden="true" className="size-4" />{copy.largeText}
         </Button>
-        {matchingVoices.length > 1 && (
-          <Select dir={copy.direction} value={voiceUri || "automatic"} onValueChange={(value) => {
-            stopSpeech()
-            setVoiceUri(value === "automatic" ? "" : value)
-            setError("")
-          }}>
-            <SelectTrigger aria-label={controls.voice} className="h-11 max-w-full rounded-xl sm:max-w-64">
-              <SlidersHorizontal className="size-4 shrink-0" />
-              <span className="min-w-0 truncate"><SelectValue /></span>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="automatic">{controls.automaticVoice}</SelectItem>
-              {matchingVoices.map((voice) => <SelectItem key={voice.voiceURI} value={voice.voiceURI}>{voice.name} ({voice.lang})</SelectItem>)}
-            </SelectContent>
-          </Select>
-        )}
         {children}
       </div>
       {!canSpeak && <p role="status" className="text-sm text-alert">{controls.noVoice}</p>}

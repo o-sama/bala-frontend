@@ -1,6 +1,13 @@
 @import "tailwindcss";
 
+/* Named breakpoints shared by components (wide:, max-xs:) and the rules below (@variant). */
+@theme {
+  --breakpoint-xs: 26.25rem;
+  --breakpoint-wide: 56.25rem;
+}
+
 @theme inline {
+  --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -35,7 +42,7 @@
 
 :root {
   color-scheme: light;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "IBM Plex Sans Variable", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   --background: #ffffff;
@@ -107,9 +114,9 @@ label[for] {
 
 .eyebrow {
   color: var(--muted-foreground);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -139,10 +146,6 @@ label[for] {
   line-height: 1.55;
 }
 
-.large-text-mode [class*="text-[0."] {
-  font-size: 1rem;
-}
-
 .large-text-mode button,
 .communication-toolbar button {
   min-height: 2.75rem;
@@ -161,7 +164,7 @@ label[for] {
   min-width: 0;
 }
 
-@media (min-width: 900px) {
+@variant wide {
   .phone-panel {
     padding: 2rem;
   }
@@ -177,7 +180,7 @@ label[for] {
   }
 }
 
-@media (max-width: 420px) {
+@variant max-xs {
   .phone-panel {
     min-height: calc(100svh - 1rem);
     padding: 1rem;
@@ -257,12 +260,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   text-align: center;
 }
 
-@media (min-width: 900px) {
+@variant wide {
   .review-layout { grid-template-columns: minmax(0, 1fr) minmax(240px, .55fr); }
 }
 
-@media (max-width: 639px) {
-  .app-with-navigation { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
+@variant max-sm {
+  .app-with-navigation { padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px)); }
   .app-navigation {
     position: fixed;
     inset-inline: 0;
@@ -272,11 +275,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
     gap: .25rem;
     width: 100%;
     margin: 0;
-    padding: .5rem .75rem calc(.5rem + env(safe-area-inset-bottom, 0px));
+    padding: .3rem .75rem calc(.3rem + env(safe-area-inset-bottom, 0px));
     border-radius: 1.25rem 1.25rem 0 0;
     box-shadow: 0 -4px 25px rgb(23 63 55 / .08);
   }
-  .nav-item { flex: 1; flex-direction: column; gap: .25rem; padding: .5rem .25rem; font-size: .7rem; }
-  .profile-staff-action { bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+  .nav-item { flex: 1; flex-direction: column; gap: .1rem; min-height: 3.25rem; padding: .35rem .25rem; font-size: .75rem; }
+  .profile-staff-action { bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)); }
   .place-map { height: 260px; }
 }

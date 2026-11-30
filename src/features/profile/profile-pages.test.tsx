@@ -48,6 +48,25 @@ describe("profile priorities", () => {
     expect(screen.queryByRole("tab", { name: "Medicinal allergies" })).not.toBeInTheDocument()
   })
 
+  it("groups every strict food allergy in one card with each family named once", () => {
+    render(
+      <PublicProfilePage
+        profile={demoProfile}
+        language="en"
+        onLanguageChange={handlers.onLanguageChange}
+        onShowToStaff={handlers.onShowToStaff}
+      />,
+    )
+
+    const board = screen.getByRole("region", { name: "Allergies — strict avoidance" })
+    expect(screen.queryAllByText("Strict avoidance")).toHaveLength(0)
+    expect(within(board).getAllByText("Tree nut allergies")).toHaveLength(1)
+    for (const food of ["Walnuts", "Cashews", "Peanuts", "Soy", "Salmon", "Kiwi"]) {
+      expect(within(board).getByText(food)).toBeInTheDocument()
+    }
+    expect(within(board).getByText("Other food allergies")).toBeInTheDocument()
+  })
+
   it("shows Alex's medicine allergies in a separate tab", async () => {
     const user = userEvent.setup()
     render(
@@ -136,6 +155,84 @@ describe("profile priorities", () => {
     expect(screen.queryByRole("link", { name: "Open emergency care plan" })).not.toBeInTheDocument()
   })
 
+  it("puts a compact emergency summary with a call link before the allergy list", () => {
+    render(
+      <PublicProfilePage
+        profile={demoProfile}
+        language="en"
+        onLanguageChange={handlers.onLanguageChange}
+        onShowToStaff={handlers.onShowToStaff}
+      />,
+    )
+
+    const summary = screen.getByRole("complementary", { name: "Emergency information" })
+    expect(within(summary).getByText("Carries epinephrine")).toBeInTheDocument()
+    expect(within(summary).getByRole("link", { name: /Jamie Morgan/ })).toHaveAttribute("href", expect.stringMatching(/^tel:/))
+    expect(within(summary).getByRole("link", { name: "All emergency details" })).toHaveAttribute("href", "#emergency-heading")
+    const board = screen.getByRole("region", { name: "Allergies — strict avoidance" })
+    expect(summary.compareDocumentPosition(board) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it("moves focus to the full emergency card from the summary shortcut", async () => {
+    const user = userEvent.setup()
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    render(<StaffViewPage profile={demoProfile} language="en" section="food" onLanguageChange={handlers.onLanguageChange} onBack={handlers.onBack} />)
+
+    await user.click(screen.getByRole("link", { name: "All emergency details" }))
+
+    expect(screen.getByRole("heading", { name: "Emergency information" })).toHaveFocus()
+    expect(scrollIntoView).toHaveBeenCalled()
+  })
+
+  it("dials the emergency contact without display formatting", () => {
+    render(<PublicProfilePage profile={demoProfile} language="en" onLanguageChange={handlers.onLanguageChange} onShowToStaff={handlers.onShowToStaff} />)
+    for (const link of screen.getAllByRole("link", { name: /416-555-0142|Jamie Morgan/ })) {
+      expect(link).toHaveAttribute("href", "tel:+14165550142")
+    }
+  })
+
+  it("uses the emergency summary instead of a duplicate shortcut in staff mode", () => {
+    render(<StaffViewPage profile={demoProfile} language="en" section="food" onLanguageChange={handlers.onLanguageChange} onBack={handlers.onBack} />)
+
+    expect(screen.queryByRole("link", { name: "Emergency information" })).not.toBeInTheDocument()
+    const summary = screen.getByRole("complementary", { name: "Emergency information" })
+    expect(within(summary).getByRole("link", { name: "All emergency details" })).toBeInTheDocument()
+  })
+
+  it("gives every profile and staff view exactly one page-level heading", async () => {
+    const user = userEvent.setup()
+    const { unmount } = render(
+      <PublicProfilePage profile={demoProfile} language="en" onLanguageChange={handlers.onLanguageChange} onShowToStaff={handlers.onShowToStaff} />,
+    )
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1)
+    await user.click(screen.getByRole("tab", { name: "Medicinal allergies" }))
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1)
+    unmount()
+
+    for (const section of ["food", "medicine"] as const) {
+      const view = render(<StaffViewPage profile={demoProfile} language="en" section={section} onLanguageChange={handlers.onLanguageChange} onBack={handlers.onBack} />)
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Alex Morgan")
+      view.unmount()
+    }
+  })
+
+  it("warns visitors and staff when an unknown link falls back to the demo profile", () => {
+    const notice = "This link isn’t linked to a Bala profile. You are viewing a demo, not this person’s allergies."
+    const { unmount } = render(
+      <PublicProfilePage profile={demoProfile} isDemoFallback language="en" onLanguageChange={handlers.onLanguageChange} onShowToStaff={handlers.onShowToStaff} />,
+    )
+    expect(screen.getByRole("alert")).toHaveTextContent(notice)
+    unmount()
+
+    const staff = render(<StaffViewPage profile={demoProfile} isDemoFallback language="en" section="food" onLanguageChange={handlers.onLanguageChange} onBack={handlers.onBack} />)
+    expect(screen.getByRole("alert")).toHaveTextContent(notice)
+    staff.unmount()
+
+    render(<PublicProfilePage profile={demoProfile} language="en" onLanguageChange={handlers.onLanguageChange} onShowToStaff={handlers.onShowToStaff} />)
+    expect(screen.queryByText(notice)).not.toBeInTheDocument()
+  })
+
   it("hides emergency information when it is not configured", () => {
     render(
       <PublicProfilePage
@@ -147,6 +244,7 @@ describe("profile priorities", () => {
     )
 
     expect(screen.queryByRole("heading", { name: "Emergency information" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("complementary", { name: "Emergency information" })).not.toBeInTheDocument()
   })
 
   it("lets a visitor enable large text", async () => {

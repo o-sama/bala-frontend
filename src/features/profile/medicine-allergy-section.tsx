@@ -1,9 +1,10 @@
 import { Pill, ShieldAlert } from "lucide-react"
 
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { CardContent, CardHeader } from "@/components/ui/card"
 import { MedicineProfileDetails } from "@/features/profile/medicine-profile-details"
 import type { MedicineAllergy, PublicProfile } from "@/features/profile/profile-data"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
+import { AccentCard } from "@/components/ui/accent-card"
 
 interface MedicineAllergySectionProps {
   medicineAllergies: MedicineAllergy[]
@@ -15,7 +16,7 @@ export function MedicineAllergySection({ medicineAllergies, language, details }:
   const copy = translations[language]
 
   return (
-    <Card className="overflow-hidden border border-s-4 border-border border-s-medicine-border bg-card text-foreground shadow-sm">
+    <AccentCard as="div" accent="medicine" className="text-foreground">
       <CardHeader className="gap-2 px-5 pt-5">
         <h2 className="flex items-center gap-2 text-lg font-bold text-medicine-ink">
           <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-medicine-panel">
@@ -47,6 +48,6 @@ export function MedicineAllergySection({ medicineAllergies, language, details }:
         ))}
         <p className="text-xs font-semibold leading-5">{copy.medicineEmergencyInstruction}</p>
       </CardContent>
-    </Card>
+    </AccentCard>
   )
 }

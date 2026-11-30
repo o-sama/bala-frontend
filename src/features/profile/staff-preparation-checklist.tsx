@@ -2,6 +2,7 @@ import { Check, ClipboardCheck } from "lucide-react"
 
 import { Checkbox } from "@/components/ui/checkbox"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
+import { AccentCard } from "@/components/ui/accent-card"
 
 interface StaffPreparationChecklistProps {
   language: SupportedLanguage
@@ -30,7 +31,7 @@ export function StaffPreparationChecklist({
   }
 
   return (
-    <section className="overflow-hidden rounded-2xl border-2 border-s-[6px] border-primary/25 border-s-primary bg-card shadow-sm" aria-labelledby="checklist-heading">
+    <AccentCard emphasis="strong" accent="primary" aria-labelledby="checklist-heading">
       <header className="flex items-start gap-3 border-b border-border px-5 py-4">
         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-primary">
           <ClipboardCheck className="size-6" />
@@ -57,6 +58,6 @@ export function StaffPreparationChecklist({
           )
         })}
       </div>
-    </section>
+    </AccentCard>
   )
 }

@@ -1,26 +1,25 @@
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 
 import { AppNavigation } from "@/app/app-navigation"
 import { PlacesPage } from "@/features/reviews/places-page"
 import { ReviewsPage } from "@/features/reviews/reviews-page"
 import { featureFlags } from "@/app/feature-flags"
 import { OwnerProfilePage } from "@/features/profile/owner-profile-page"
-import { demoProfile, getProfileById, type FoodId, type CustomFoodAllergy } from "@/features/profile/profile-data"
+import { demoProfile, getProfileById } from "@/features/profile/profile-data"
 import { PublicProfilePage } from "@/features/profile/public-profile-page"
 import { StaffViewPage } from "@/features/profile/staff-view-page"
 import { translations } from "@/features/profile/translations"
 import { useViewerLanguage } from "@/app/viewer-preferences"
 import { useHashRoute } from "@/app/use-hash-route"
+import { useOwnerDraft } from "@/app/use-owner-draft"
 
 export function App() {
   const { route, profileId, profileSection, navigate } = useHashRoute(featureFlags.ownerSetup)
   const [language, setLanguage] = useViewerLanguage()
-  const baseProfile = getProfileById(profileId) ?? demoProfile
-  const [profileSelections, setProfileSelections] = useState<Record<string, FoodId[]>>({})
-  const selectedFoodIds = profileSelections[baseProfile.id] ?? baseProfile.selectedFoodIds
-  const [customSelections, setCustomSelections] = useState<Record<string, CustomFoodAllergy[]>>({})
-  const customFoodAllergies = customSelections[baseProfile.id] ?? baseProfile.customFoodAllergies ?? []
-  const profile = { ...baseProfile, selectedFoodIds, customFoodAllergies }
+  const matchedProfile = getProfileById(profileId)
+  const isDemoFallback = !matchedProfile
+  const baseProfile = matchedProfile ?? demoProfile
+  const { profile, setSelectedFoodIds, setCustomFoodAllergies } = useOwnerDraft(baseProfile)
 
   useEffect(() => {
     document.documentElement.lang = language
@@ -29,9 +28,9 @@ export function App() {
 
   return (
     <div className={`min-h-svh bg-canvas px-3 py-5 sm:px-6 sm:py-8 ${route !== "staff" ? "app-with-navigation" : ""}`}>
-      {route !== "staff" && <AppNavigation route={route} profileId={profileId} />}
-      {route === "places" && <PlacesPage key={profileId} profileId={profileId} onSaved={() => navigate("reviews")} />}
-      {route === "reviews" && <ReviewsPage key={profileId} profileId={profileId} />}
+      {route !== "staff" && <AppNavigation route={route} profileId={profileId} language={language} />}
+      {route === "places" && <PlacesPage key={profileId} profileId={profileId} language={language} onLanguageChange={setLanguage} onSaved={() => navigate("reviews")} />}
+      {route === "reviews" && <ReviewsPage key={profileId} profileId={profileId} language={language} onLanguageChange={setLanguage} />}
       {route === "profile" && (
         <PublicProfilePage
           profile={profile}
@@ -40,6 +39,7 @@ export function App() {
           activeSection={profileSection}
           onActiveSectionChange={(section) => navigate("profile", section)}
           onShowToStaff={(section) => navigate("staff", section)}
+          isDemoFallback={isDemoFallback}
         />
       )}
       {route === "staff" && (
@@ -49,16 +49,15 @@ export function App() {
           onLanguageChange={setLanguage}
           section={profileSection}
           onBack={() => navigate("profile", profileSection)}
+          isDemoFallback={isDemoFallback}
         />
       )}
       {featureFlags.ownerSetup && route === "owner" && (
         <OwnerProfilePage
-          selectedFoodIds={selectedFoodIds}
-          customFoodAllergies={customFoodAllergies}
-          onCustomFoodAllergiesChange={(allergies) => setCustomSelections((current) => ({ ...current, [baseProfile.id]: allergies }))}
-          onSelectedFoodIdsChange={(foodIds) => {
-            setProfileSelections((current) => ({ ...current, [baseProfile.id]: foodIds }))
-          }}
+          selectedFoodIds={profile.selectedFoodIds}
+          customFoodAllergies={profile.customFoodAllergies ?? []}
+          onCustomFoodAllergiesChange={setCustomFoodAllergies}
+          onSelectedFoodIdsChange={setSelectedFoodIds}
           onPreview={() => navigate("profile")}
         />
       )}

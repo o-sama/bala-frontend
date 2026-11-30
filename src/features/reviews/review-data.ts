@@ -39,30 +39,52 @@ export function normalizeTags(tags: string[]) {
   ))
 }
 
+export type ReviewErrorCode =
+  | "missingPlace" | "invalidOverallRating" | "invalidAllergyRating" | "missingText" | "textTooLong"
+  | "invalidTags" | "tooManyPhotos" | "invalidPhotoType" | "emptyPhoto" | "photoTooLarge" | "invalidPhotos"
+  | "photoUnreadable" | "missingProfile" | "storageUnavailable" | "storageBlocked" | "storageFailed"
+  | "saveFailed" | "loadFailed"
+
+/** Carries a translatable code; UI resolves it through reviewCopy so no English leaks into other languages. */
+export class ReviewError extends Error {
+  readonly code: ReviewErrorCode
+
+  constructor(code: ReviewErrorCode, options?: ErrorOptions) {
+    super(code, options)
+    this.name = "ReviewError"
+    this.code = code
+  }
+}
+
+/** Maps any thrown value to a known code, falling back when the cause is not a ReviewError. */
+export function toReviewErrorCode(cause: unknown, fallback: ReviewErrorCode): ReviewErrorCode {
+  return cause instanceof ReviewError ? cause.code : fallback
+}
+
 function isRating(value: number) {
   return RATINGS.some((rating) => rating === value)
 }
 
-export function validateReview(draft: ReviewDraft): string | null {
-  if (!draft.placeId.trim()) return "Choose a place from Google Maps first."
-  if (!isRating(draft.overallRating)) return "Choose an overall rating from 1 to 5."
-  if (draft.allergyRating !== null && !isRating(draft.allergyRating)) return "Choose an allergy accommodation rating from 1 to 5, or Not assessed."
-  if (!draft.text.trim()) return "Add a written review about your visit."
-  if (draft.text.length > MAX_REVIEW_LENGTH) return "Keep your written review within 2,000 characters."
+export function validateReview(draft: ReviewDraft): ReviewErrorCode | null {
+  if (!draft.placeId.trim()) return "missingPlace"
+  if (!isRating(draft.overallRating)) return "invalidOverallRating"
+  if (draft.allergyRating !== null && !isRating(draft.allergyRating)) return "invalidAllergyRating"
+  if (!draft.text.trim()) return "missingText"
+  if (draft.text.length > MAX_REVIEW_LENGTH) return "textTooLong"
   if (draft.tags.length > MAX_TAGS || draft.tags.some((tag) => !tag.trim() || tag.length > MAX_TAG_LENGTH)) {
-    return "Use up to 8 tags, with 30 characters per tag."
+    return "invalidTags"
   }
-  if (draft.photos.length > MAX_PHOTOS) return "Choose up to 5 photos."
+  if (draft.photos.length > MAX_PHOTOS) return "tooManyPhotos"
   if (draft.photos.some(({ blob }) => !PHOTO_TYPES.includes(blob.type) || blob.size > MAX_PHOTO_BYTES || blob.size === 0)) {
-    return "Each photo must be a non-empty JPEG, PNG or WebP up to 5 MB."
+    return "invalidPhotos"
   }
   return null
 }
 
-export function validatePhotoFiles(files: File[], existingCount: number): string | null {
-  if (files.length + existingCount > MAX_PHOTOS) return "Choose up to 5 photos."
-  if (files.some((file) => !PHOTO_TYPES.includes(file.type))) return "Choose JPEG, PNG or WebP photos."
-  if (files.some((file) => file.size === 0)) return "One of these photos is empty. Choose another image."
-  if (files.some((file) => file.size > MAX_PHOTO_BYTES)) return "Each photo must be 5 MB or smaller."
+export function validatePhotoFiles(files: File[], existingCount: number): ReviewErrorCode | null {
+  if (files.length + existingCount > MAX_PHOTOS) return "tooManyPhotos"
+  if (files.some((file) => !PHOTO_TYPES.includes(file.type))) return "invalidPhotoType"
+  if (files.some((file) => file.size === 0)) return "emptyPhoto"
+  if (files.some((file) => file.size > MAX_PHOTO_BYTES)) return "photoTooLarge"
   return null
 }

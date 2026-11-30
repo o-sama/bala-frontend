@@ -1,7 +1,9 @@
 import { ExternalLink, HeartPulse, Phone, Syringe } from "lucide-react"
 
+import { EMERGENCY_HEADING_ID, telHref } from "@/features/profile/emergency-links"
 import type { EmergencyInfo } from "@/features/profile/profile-data"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
+import { AccentCard } from "@/components/ui/accent-card"
 
 interface EmergencyInfoSectionProps {
   emergencyInfo: EmergencyInfo
@@ -15,13 +17,13 @@ export function EmergencyInfoSection({ emergencyInfo, language }: EmergencyInfoS
     emergencyInfo.epinephrineLocationTranslations?.[language] ?? emergencyInfo.epinephrineLocation
 
   return (
-    <section className="@container/emergency overflow-hidden rounded-2xl border border-s-4 border-border border-s-alert bg-card shadow-sm" aria-labelledby="emergency-heading">
+    <AccentCard accent="alert" className="@container/emergency" aria-labelledby={EMERGENCY_HEADING_ID}>
       <header className="flex items-center gap-3 border-b border-border px-5 py-4 text-alert">
         <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-alert/10">
           <HeartPulse className="size-5" />
         </span>
         <div>
-          <h2 id="emergency-heading" tabIndex={-1} className="text-lg font-bold">{copy.emergencyInformation}</h2>
+          <h2 id={EMERGENCY_HEADING_ID} tabIndex={-1} className="text-lg font-bold">{copy.emergencyInformation}</h2>
           <p className="text-xs font-semibold">{copy.emergencyServicesInstruction}</p>
         </div>
       </header>
@@ -47,7 +49,7 @@ export function EmergencyInfoSection({ emergencyInfo, language }: EmergencyInfoS
               <p className="font-bold">{copy.emergencyContact}</p>
               {emergencyInfo.contactName && <p className="text-sm">{emergencyInfo.contactName}</p>}
               {emergencyInfo.contactPhone && (
-                <a className="text-sm font-bold text-primary underline underline-offset-2" href={`tel:${emergencyInfo.contactPhone}`}>
+                <a className="text-sm font-bold text-primary underline underline-offset-2" href={telHref(emergencyInfo.contactPhone)}>
                   <bdi dir="ltr">{emergencyInfo.contactPhone}</bdi>
                 </a>
               )}
@@ -67,6 +69,6 @@ export function EmergencyInfoSection({ emergencyInfo, language }: EmergencyInfoS
           </a>
         )}
       </div>
-    </section>
+    </AccentCard>
   )
 }

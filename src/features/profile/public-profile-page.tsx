@@ -7,7 +7,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { AppHeader } from "@/features/profile/app-header"
 import { BookingSummaryButton } from "@/features/profile/booking-summary-button"
 import { CommunicationTools } from "@/features/profile/communication-tools"
+import { DemoFallbackNotice } from "@/features/profile/demo-fallback-notice"
 import { EmergencyInfoSection } from "@/features/profile/emergency-info-section"
+import { EmergencySummary } from "@/features/profile/emergency-summary"
 import { FoodProfileContent } from "@/features/profile/food-profile-content"
 import { MedicineAllergySection } from "@/features/profile/medicine-allergy-section"
 import { getSelectedMedicineAllergies, type PublicProfile } from "@/features/profile/profile-data"
@@ -21,6 +23,8 @@ interface PublicProfilePageProps {
   activeSection: ProfileSection
   onActiveSectionChange: (section: ProfileSection) => void
   onShowToStaff: (section: ProfileSection) => void
+  /** True when the link matched no profile and the demo is shown in its place. */
+  isDemoFallback?: boolean
 }
 
 export function PublicProfilePage({
@@ -30,6 +34,7 @@ export function PublicProfilePage({
   activeSection,
   onActiveSectionChange,
   onShowToStaff,
+  isDemoFallback = false,
 }: PublicProfilePageProps) {
   const [isLargeText, setIsLargeText] = useLargeText()
   const copy = translations[language]
@@ -48,15 +53,19 @@ export function PublicProfilePage({
     >
       <AppHeader language={language} onLanguageChange={onLanguageChange} homeHref={`#/p/${profile.id}`} />
 
+      {isDemoFallback && <DemoFallbackNotice language={language} />}
+
       <section className="flex items-center gap-3" aria-label="Profile owner">
         <div className="grid size-11 place-items-center rounded-full bg-muted text-lg font-bold text-primary">
           {profile.firstName.at(0)}
         </div>
         <div>
-          <p className="font-bold text-foreground">{profile.fullName}</p>
+          <h1 className="font-bold text-foreground">{profile.fullName}</h1>
           <p className="text-xs text-muted-foreground">{copy.lastUpdated}: {date}</p>
         </div>
       </section>
+
+      {profile.emergencyInfo && <EmergencySummary emergencyInfo={profile.emergencyInfo} language={language} />}
 
       <CommunicationTools
         key={`${profile.id}:${visibleSection}:${language}`}
@@ -109,10 +118,10 @@ export function PublicProfilePage({
         )}
       </div>
 
-      <div className="profile-staff-action sticky bottom-3 z-20 rounded-2xl bg-background/90 p-1.5 shadow-xl backdrop-blur">
-        <Button size="lg" className="w-full justify-between" onClick={() => onShowToStaff(visibleSection)}>
+      <div className="profile-staff-action sticky bottom-3 z-20 wide:ms-auto wide:w-fit">
+        <Button size="lg" className="h-12 w-full justify-between gap-8 rounded-2xl shadow-lg shadow-primary/25 wide:px-6" onClick={() => onShowToStaff(visibleSection)}>
           {copy.showToStaff}
-          <ArrowUpRight className="size-5" />
+          <ArrowUpRight aria-hidden="true" className="size-5 rtl:-scale-x-100" />
         </Button>
       </div>
     </main>

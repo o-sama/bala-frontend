@@ -56,6 +56,8 @@ interface Copy {
   location: string
   emergencyContact: string
   openEmergencyPlan: string
+  emergencyDetails: string
+  unknownProfileNotice: string
   staffChecklistHeading: string
   staffChecklistIntro: string
   staffChecklistItems: Record<"ingredients" | "equipment" | "crossContact" | "finalCheck", string>
@@ -116,6 +118,8 @@ export const translations: Record<SupportedLanguage, Copy> = {
     location: "Location",
     emergencyContact: "Emergency contact",
     openEmergencyPlan: "Open emergency care plan",
+    emergencyDetails: "All emergency details",
+    unknownProfileNotice: "This link isn’t linked to a Bala profile. You are viewing a demo, not this person’s allergies.",
     staffChecklistHeading: "Safe preparation checklist",
     staffChecklistIntro: "Please complete each step before serving.",
     staffChecklistItems: {
@@ -191,6 +195,8 @@ export const translations: Record<SupportedLanguage, Copy> = {
     location: "Emplacement",
     emergencyContact: "Personne à contacter en cas d’urgence",
     openEmergencyPlan: "Ouvrir le plan de soins d’urgence",
+    emergencyDetails: "Tous les détails d’urgence",
+    unknownProfileNotice: "Ce lien ne correspond à aucun profil Bala. Vous consultez une démonstration, pas les allergies de cette personne.",
     staffChecklistHeading: "Liste de préparation sécuritaire",
     staffChecklistIntro: "Veuillez effectuer chaque étape avant de servir.",
     staffChecklistItems: {
@@ -266,6 +272,8 @@ export const translations: Record<SupportedLanguage, Copy> = {
     location: "Ubicación",
     emergencyContact: "Contacto de emergencia",
     openEmergencyPlan: "Abrir el plan de atención de emergencia",
+    emergencyDetails: "Todos los datos de emergencia",
+    unknownProfileNotice: "Este enlace no corresponde a ningún perfil de Bala. Está viendo una demostración, no las alergias de esta persona.",
     staffChecklistHeading: "Lista de preparación segura",
     staffChecklistIntro: "Complete cada paso antes de servir.",
     staffChecklistItems: {
@@ -341,6 +349,8 @@ export const translations: Record<SupportedLanguage, Copy> = {
     location: "المكان",
     emergencyContact: "جهة اتصال الطوارئ",
     openEmergencyPlan: "فتح خطة رعاية الطوارئ",
+    emergencyDetails: "كل معلومات الطوارئ",
+    unknownProfileNotice: "هذا الرابط غير مرتبط بأي ملف في Bala. أنت تشاهد ملفًا تجريبيًا، وليس حساسيات هذا الشخص.",
     staffChecklistHeading: "قائمة التحقق من التحضير الآمن",
     staffChecklistIntro: "يرجى إكمال كل خطوة قبل التقديم.",
     staffChecklistItems: {
@@ -416,6 +426,8 @@ export const translations: Record<SupportedLanguage, Copy> = {
     location: "Konum",
     emergencyContact: "Acil durum kişisi",
     openEmergencyPlan: "Acil bakım planını aç",
+    emergencyDetails: "Tüm acil durum bilgileri",
+    unknownProfileNotice: "Bu bağlantı bir Bala profiline bağlı değil. Bu kişinin alerjilerini değil, bir demo profili görüntülüyorsunuz.",
     staffChecklistHeading: "Güvenli hazırlık kontrol listesi",
     staffChecklistIntro: "Servisten önce her adımı tamamlayın.",
     staffChecklistItems: {

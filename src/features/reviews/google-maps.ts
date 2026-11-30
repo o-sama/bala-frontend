@@ -39,7 +39,8 @@ export function hasMapsConfiguration() {
   return Boolean(API_KEY || window.google?.maps)
 }
 
-export function loadGoogleMaps(): Promise<MapsApi> {
+/** The SDK fixes its UI language at first load; later language switches keep that language until reload. */
+export function loadGoogleMaps(language?: string): Promise<MapsApi> {
   if (window.google?.maps?.places && window.google.maps.marker) return Promise.resolve(window.google.maps)
   if (mapsPromise) return mapsPromise
   if (!API_KEY) return Promise.reject(new Error("Place search is not connected yet."))
@@ -63,6 +64,7 @@ export function loadGoogleMaps(): Promise<MapsApi> {
       resolve(window.google.maps)
     }
     const query = new URLSearchParams({ key: API_KEY, loading: "async", callback: "__balaMapsReady", libraries: "places,marker", v: "weekly" })
+    if (language) query.set("language", language)
     script.src = `https://maps.googleapis.com/maps/api/js?${query}`
     script.async = true
     script.onerror = fail

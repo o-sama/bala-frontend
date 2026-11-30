@@ -2,6 +2,7 @@ import { MilkOff } from "lucide-react"
 
 import type { Sensitivity } from "@/features/profile/profile-data"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
+import { AccentCard } from "@/components/ui/accent-card"
 
 interface StaffSensitivityBoardProps {
   sensitivities: Sensitivity[]
@@ -12,7 +13,7 @@ export function StaffSensitivityBoard({ sensitivities, language }: StaffSensitiv
   const copy = translations[language]
 
   return (
-    <section className="rounded-2xl border-2 border-s-[6px] border-sensitivity-border/60 border-s-sensitivity-border bg-card p-5 text-sensitivity-ink shadow-sm" aria-labelledby="staff-sensitivities-heading">
+    <AccentCard emphasis="strong" accent="sensitivity" className="p-5 text-sensitivity-ink" aria-labelledby="staff-sensitivities-heading">
       <h2 id="staff-sensitivities-heading" className="text-lg font-bold leading-tight">
         {copy.sensitivitiesStaffHeading}
       </h2>
@@ -25,6 +26,6 @@ export function StaffSensitivityBoard({ sensitivities, language }: StaffSensitiv
           </span>
         ))}
       </div>
-    </section>
+    </AccentCard>
   )
 }

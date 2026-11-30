@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { ArrowLeft, Pill, TriangleAlert } from "lucide-react"
+import { ArrowLeft, MessageCircleWarning, Pill, TriangleAlert } from "lucide-react"
 
 import { useLargeText } from "@/app/viewer-preferences"
 import type { ProfileSection } from "@/app/use-hash-route"
@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button"
 import { BookingSummaryButton } from "@/features/profile/booking-summary-button"
 import { CommunicationTools } from "@/features/profile/communication-tools"
 import { CustomFoodAllergySection } from "@/features/profile/custom-food-allergy-section"
+import { DemoFallbackNotice } from "@/features/profile/demo-fallback-notice"
 import { EmergencyInfoSection } from "@/features/profile/emergency-info-section"
+import { EmergencySummary } from "@/features/profile/emergency-summary"
 import { LanguageSelect } from "@/features/profile/language-select"
 import {
   getSelectedDietaryConditions,
@@ -31,9 +33,11 @@ interface StaffViewPageProps {
   onLanguageChange: (language: SupportedLanguage) => void
   section?: ProfileSection
   onBack: () => void
+  /** True when the link matched no profile and the demo is shown in its place. */
+  isDemoFallback?: boolean
 }
 
-export function StaffViewPage({ profile, language, onLanguageChange, section = "food", onBack }: StaffViewPageProps) {
+export function StaffViewPage({ profile, language, onLanguageChange, section = "food", onBack, isDemoFallback = false }: StaffViewPageProps) {
   const [isLargeText, setIsLargeText] = useLargeText()
   const [checkedItems, setCheckedItems] = useState<string[]>([])
   const copy = translations[language]
@@ -58,6 +62,8 @@ export function StaffViewPage({ profile, language, onLanguageChange, section = "
         <LanguageSelect value={language} onChange={onLanguageChange} />
       </header>
 
+      {isDemoFallback && <DemoFallbackNotice language={language} />}
+
       <section
         className={cn(
           "rounded-2xl bg-primary px-5 py-4 text-primary-foreground shadow-sm",
@@ -68,7 +74,7 @@ export function StaffViewPage({ profile, language, onLanguageChange, section = "
           {visibleSection === "medicine" ? <Pill className="size-5" /> : <TriangleAlert className="size-5" />}
           {visibleSection === "medicine" ? copy.medicalStaffEyebrow : copy.staffEyebrow}
         </p>
-        <p id="staff-heading" className="mt-2 text-xl font-bold">{profile.fullName}</p>
+        <h1 id="staff-heading" className="mt-2 text-xl font-bold">{profile.fullName}</h1>
       </section>
 
       <CommunicationTools
@@ -81,15 +87,7 @@ export function StaffViewPage({ profile, language, onLanguageChange, section = "
         {visibleSection === "food" && <BookingSummaryButton profile={profile} language={language} />}
       </CommunicationTools>
 
-      {profile.emergencyInfo && (
-        <a href="#emergency-heading" onClick={(event) => {
-          event.preventDefault()
-          document.getElementById("emergency-heading")?.scrollIntoView({ behavior: "instant", block: "start" })
-          document.getElementById("emergency-heading")?.focus()
-        }} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-alert/30 bg-alert/5 px-4 py-2 font-bold text-alert">
-          {copy.emergencyInformation}
-        </a>
-      )}
+      {profile.emergencyInfo && <EmergencySummary emergencyInfo={profile.emergencyInfo} language={language} />}
 
       <div className="staff-content">
         <div className="space-y-6">
@@ -118,8 +116,14 @@ export function StaffViewPage({ profile, language, onLanguageChange, section = "
             />
           )}
 
-          <p className="rounded-2xl border border-border bg-background px-5 py-4 text-lg font-bold leading-6 text-secondary-foreground">
-            {visibleSection === "medicine" ? copy.medicineAlternativeInstruction : copy.cannotAccommodate}
+          <p
+            className={cn(
+              "flex items-start gap-3 rounded-2xl border-2 border-primary bg-selected px-5 py-4 text-xl font-bold leading-snug text-primary",
+              visibleSection === "medicine" && "border-medicine-ink bg-medicine-panel text-medicine-ink",
+            )}
+          >
+            <MessageCircleWarning aria-hidden="true" className="mt-0.5 size-6 shrink-0" />
+            <span>{visibleSection === "medicine" ? copy.medicineAlternativeInstruction : copy.cannotAccommodate}</span>
           </p>
 
         </div>
@@ -128,7 +132,7 @@ export function StaffViewPage({ profile, language, onLanguageChange, section = "
 
       <footer className="flex items-center justify-between border-t border-border pt-6 font-bold text-foreground">
         <span>{copy.thankYou}</span>
-        <span>Bala <span className="text-[0.6rem] uppercase tracking-widest text-muted-foreground">app</span></span>
+        <span>Bala <span className="text-xs uppercase tracking-widest text-muted-foreground">app</span></span>
       </footer>
     </main>
   )

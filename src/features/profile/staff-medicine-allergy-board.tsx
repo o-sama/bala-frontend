@@ -3,6 +3,7 @@ import { Pill, ShieldAlert } from "lucide-react"
 import { MedicineProfileDetails } from "@/features/profile/medicine-profile-details"
 import type { MedicineAllergy, PublicProfile } from "@/features/profile/profile-data"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
+import { AccentCard } from "@/components/ui/accent-card"
 
 interface StaffMedicineAllergyBoardProps {
   medicineAllergies: MedicineAllergy[]
@@ -14,8 +15,10 @@ export function StaffMedicineAllergyBoard({ medicineAllergies, language, details
   const copy = translations[language]
 
   return (
-    <section
-      className="overflow-hidden rounded-2xl border-2 border-s-[6px] border-medicine-border/60 border-s-medicine-border bg-card text-medicine-ink shadow-sm"
+    <AccentCard
+      emphasis="strong"
+      accent="medicine"
+      className="text-medicine-ink"
       aria-labelledby="staff-medicine-allergies-heading"
     >
       <header className="border-b border-border px-5 py-4">
@@ -48,6 +51,6 @@ export function StaffMedicineAllergyBoard({ medicineAllergies, language, details
         ))}
         <p className="pt-1 text-sm font-semibold leading-5">{copy.medicineEmergencyInstruction}</p>
       </div>
-    </section>
+    </AccentCard>
   )
 }

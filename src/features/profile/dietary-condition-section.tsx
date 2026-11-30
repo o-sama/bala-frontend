@@ -1,8 +1,9 @@
 import { ShieldAlert, ShieldCheck, WheatOff } from "lucide-react"
 
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { CardContent, CardHeader } from "@/components/ui/card"
 import type { DietaryCondition } from "@/features/profile/profile-data"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
+import { AccentCard } from "@/components/ui/accent-card"
 
 interface DietaryConditionSectionProps {
   dietaryConditions: DietaryCondition[]
@@ -13,7 +14,7 @@ export function DietaryConditionSection({ dietaryConditions, language }: Dietary
   const copy = translations[language]
 
   return dietaryConditions.map((condition) => (
-    <Card key={condition.id} className="overflow-hidden border border-s-4 border-border border-s-condition-border bg-card text-foreground shadow-sm">
+    <AccentCard as="div" key={condition.id} accent="condition" className="text-foreground">
       <CardHeader className="px-5 pt-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <h2 className="flex items-center gap-2 text-lg font-bold text-condition-ink">
@@ -22,7 +23,7 @@ export function DietaryConditionSection({ dietaryConditions, language }: Dietary
             </span>
             {copy.dietaryConditions[condition.id]}
           </h2>
-          <p className="inline-flex shrink-0 items-center gap-1 rounded-full bg-alert px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-wide text-white">
+          <p className="inline-flex shrink-0 items-center gap-1 rounded-full bg-alert px-3 py-1 text-xs font-bold text-white">
             <ShieldCheck className="size-3.5" />
             {copy.strictlyGlutenFree}
           </p>
@@ -35,6 +36,6 @@ export function DietaryConditionSection({ dietaryConditions, language }: Dietary
           <span>{copy.celiacAvoidanceInstruction}</span>
         </p>
       </CardContent>
-    </Card>
+    </AccentCard>
   ))
 }

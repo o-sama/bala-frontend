@@ -2,6 +2,7 @@ import { ShieldAlert, WheatOff } from "lucide-react"
 
 import type { DietaryCondition } from "@/features/profile/profile-data"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
+import { AccentCard } from "@/components/ui/accent-card"
 
 interface StaffDietaryConditionBoardProps {
   dietaryConditions: DietaryCondition[]
@@ -12,9 +13,11 @@ export function StaffDietaryConditionBoard({ dietaryConditions, language }: Staf
   const copy = translations[language]
 
   return dietaryConditions.map((condition) => (
-    <section
+    <AccentCard
       key={condition.id}
-      className="overflow-hidden rounded-2xl border-2 border-s-[6px] border-condition-border/60 border-s-condition-border bg-card text-condition-ink shadow-sm"
+      emphasis="strong"
+      accent="condition"
+      className="text-condition-ink"
       aria-labelledby={`staff-condition-${condition.id}`}
     >
       <header className="border-b border-border px-5 py-4">
@@ -32,6 +35,6 @@ export function StaffDietaryConditionBoard({ dietaryConditions, language }: Staf
         </p>
         <p className="text-xs leading-5 opacity-80">{copy.celiacExplanation}</p>
       </div>
-    </section>
+    </AccentCard>
   ))
 }
