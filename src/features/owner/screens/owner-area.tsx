@@ -10,6 +10,7 @@ import { goTo, useOwnerRoute } from "../use-owner-route"
 import { DevAccountSwitcher } from "./dev-account-switcher"
 import { PeopleList } from "./people-list"
 import { ProfilePage } from "./profile-page"
+import { ProfilePreview } from "./profile-preview"
 import { SectionScreen } from "./section-screen"
 import { WhoWillWear } from "./who-will-wear"
 
@@ -32,7 +33,12 @@ function usePeople(): Loaded {
 }
 
 /** The owner area (#/me/...): routes to first run, the people list or a profile. */
-export function OwnerArea({ language }: { language: SupportedLanguage }) {
+interface OwnerAreaProps {
+  language: SupportedLanguage
+  onLanguageChange?: (language: SupportedLanguage) => void
+}
+
+export function OwnerArea({ language, onLanguageChange = () => {} }: OwnerAreaProps) {
   const copy = ownerCopy[language]
   const route = useOwnerRoute()
   const people = usePeople()
@@ -62,6 +68,12 @@ export function OwnerArea({ language }: { language: SupportedLanguage }) {
       return <SectionScreen person={person} section={route.section} language={language} />
     }
     return null
+  }
+
+  // The preview renders the real public/staff pages, which bring their own <main>.
+  if (route?.name === "preview" && people.status === "ready") {
+    const person = people.people.find((candidate) => candidate.id === route.personId)
+    if (person) return <ProfilePreview person={person} language={language} onLanguageChange={onLanguageChange} />
   }
 
   return (

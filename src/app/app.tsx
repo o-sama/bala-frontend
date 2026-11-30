@@ -40,7 +40,7 @@ export function App() {
       <Suspense fallback={null}>
       {route === "places" && <PlacesPage key={profileId} profileId={profileId} language={language} onSaved={() => navigate("reviews")} />}
       {route === "reviews" && <ReviewsPage key={profileId} profileId={profileId} language={language} />}
-      {featureFlags.ownerSetup && route === "owner" && <OwnerSection language={language} />}
+      {featureFlags.ownerSetup && route === "owner" && <OwnerSection language={language} onLanguageChange={setLanguage} />}
       {route === "profile" && (
         <PublicProfilePage
           profile={profile}
