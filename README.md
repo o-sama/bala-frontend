@@ -9,6 +9,7 @@ an ecosystem of related products built around the same owner-managed profile.
 
 - [Roadmap](docs/ROADMAP.md): product foundation, backlog, partner integrations, commercial decisions
 - [Wristband hardware](docs/HARDWARE.md): chip options, candidate listings, writing and locking
+- [Backend architecture](docs/ARCHITECTURE.md): proposed Go service, data model, API and security for accounts, bands and reviews
 
 ## Implemented in the prototype
 
