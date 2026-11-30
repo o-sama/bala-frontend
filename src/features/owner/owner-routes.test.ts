@@ -11,6 +11,7 @@ describe("owner routes", () => {
     "#/me/people/p1/details",
     "#/me/people/p1/preview",
     "#/me/bands/claim",
+    "#/me/bands/claim?person=p1&replace=band1",
     "#/me/sharing/invite",
     "#/me/invites/tok1",
     "#/b/band1",

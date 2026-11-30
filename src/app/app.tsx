@@ -15,6 +15,7 @@ import { useHashRoute } from "@/app/use-hash-route"
 // Scanning a band only needs the profile; reviews, maps and the owner area load on demand.
 const PlacesPage = lazy(() => import("@/features/reviews/places-page").then((module) => ({ default: module.PlacesPage })))
 const ReviewsPage = lazy(() => import("@/features/reviews/reviews-page").then((module) => ({ default: module.ReviewsPage })))
+const BandSection = lazy(() => import("@/features/owner/band-section").then((module) => ({ default: module.BandSection })))
 const OwnerSection = lazy(() => import("@/features/owner/owner-section").then((module) => ({ default: module.OwnerSection })))
 
 export function App() {
@@ -41,6 +42,7 @@ export function App() {
       {route === "places" && <PlacesPage key={profileId} profileId={profileId} language={language} onSaved={() => navigate("reviews")} />}
       {route === "reviews" && <ReviewsPage key={profileId} profileId={profileId} language={language} />}
       {featureFlags.ownerSetup && route === "owner" && <OwnerSection language={language} onLanguageChange={setLanguage} />}
+      {route === "band" && <BandSection language={language} onLanguageChange={setLanguage} claimEnabled={featureFlags.ownerSetup} />}
       {route === "profile" && (
         <PublicProfilePage
           profile={profile}

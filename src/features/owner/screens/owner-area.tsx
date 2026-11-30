@@ -11,6 +11,7 @@ import { DevAccountSwitcher } from "./dev-account-switcher"
 import { PeopleList } from "./people-list"
 import { ProfilePage } from "./profile-page"
 import { ProfilePreview } from "./profile-preview"
+import { ClaimBandForm } from "./claim-band-form"
 import { SectionScreen } from "./section-screen"
 import { WhoWillWear } from "./who-will-wear"
 
@@ -61,6 +62,9 @@ export function OwnerArea({ language, onLanguageChange = () => {} }: OwnerAreaPr
       const person = list.find((candidate) => candidate.id === route.personId)
       if (!person) return <Notice tone="danger" emphasis="soft">{copy.errors.notFound}</Notice>
       return <ProfilePage person={person} language={language} isOnlyPerson={list.length === 1} />
+    }
+    if (route.name === "claimWithCode") {
+      return <ClaimBandForm language={language} personId={route.personId} replaceBandId={route.replaceBandId} onClaimed={(personId) => goTo({ name: "person", personId })} />
     }
     if (route.name === "section") {
       const person = list.find((candidate) => candidate.id === route.personId)

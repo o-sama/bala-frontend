@@ -48,6 +48,7 @@ export function ProfilePage({ person, language, isOnlyPerson }: ProfilePageProps
   const { api, accountId, refresh } = useOwnerApi()
   const { bands, members } = useBandsAndMembers(person.id)
   const canEditContent = can(person.myRole, "editContent")
+  const canManageBands = can(person.myRole, "manageBands")
   const done = checklistSections.filter((section) => person.completedSections.includes(section)).length
   const sectionHash = (section: SectionId) => buildOwnerHash({ name: "section", personId: person.id, section })
 
@@ -117,12 +118,37 @@ export function ProfilePage({ person, language, isOnlyPerson }: ProfilePageProps
           {bands.length === 0 ? <p className="text-sm text-muted-foreground">{copy.bands.none}</p> : (
             <ul className="space-y-1">
               {bands.map((band) => (
-                <li key={band.id} className="flex items-center gap-2 text-sm">
+                <li key={band.id} className="flex flex-wrap items-center gap-2 text-sm">
                   <code className="font-mono text-xs text-muted-foreground">{band.id.slice(0, 8)}…</code>
                   <Badge tone={band.status === "active" ? "selected" : "neutral"}>{band.status === "active" ? copy.bands.active : copy.bands.disabled}</Badge>
+                  {canManageBands && band.status === "active" && (
+                    <span className="ms-auto flex gap-1">
+                      <a href={buildOwnerHash({ name: "claimWithCode", personId: person.id, replaceBandId: band.id })} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+                        {copy.bands.replace}<span className="sr-only"> {band.id.slice(0, 8)}</span>
+                      </a>
+                      <AlertDialog>
+                        <AlertDialogTrigger className={buttonVariants({ variant: "ghost", size: "sm", className: "text-alert" })}>
+                          {copy.bands.disable}<span className="sr-only"> {band.id.slice(0, 8)}</span>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <div className="space-y-1.5">
+                            <AlertDialogTitle>{copy.bands.disableTitle}</AlertDialogTitle>
+                            <AlertDialogDescription>{copy.bands.disableBody}</AlertDialogDescription>
+                          </div>
+                          <div className="flex flex-wrap justify-end gap-2">
+                            <AlertDialogClose className={buttonVariants({ variant: "outline" })}>{copy.cancel}</AlertDialogClose>
+                            <Button className="bg-alert-strong text-white hover:bg-alert-strong/90" onClick={() => { void api.disableBand(band.id).then(refresh) }}>{copy.bands.disable}</Button>
+                          </div>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
+          )}
+          {canManageBands && (
+            <a href={buildOwnerHash({ name: "claimWithCode", personId: person.id })} className={buttonVariants({ variant: "outline", size: "sm" })}>{copy.bands.claimWithCode}</a>
           )}
         </section>
 

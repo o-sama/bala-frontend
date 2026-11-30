@@ -8,7 +8,7 @@ export type OwnerRoute =
   | { name: "person"; personId: string }
   | { name: "section"; personId: string; section: SectionId }
   | { name: "preview"; personId: string }
-  | { name: "claimWithCode" }
+  | { name: "claimWithCode"; personId?: string; replaceBandId?: string }
   | { name: "invite" }
   | { name: "acceptInvite"; token: string }
   | { name: "band"; bandId: string }
@@ -39,7 +39,12 @@ export function resolveOwnerRoute(hash: string): OwnerRoute | null {
     if (parts.length === 4 && section) return { name: "section", personId: parts[2], section }
     return null
   }
-  if (parts.length === 3 && parts[1] === "bands" && parts[2] === "claim") return { name: "claimWithCode" }
+  if (parts.length === 3 && parts[1] === "bands" && parts[2] === "claim") {
+    const params = new URLSearchParams(query)
+    const personId = params.get("person") ?? undefined
+    const replaceBandId = params.get("replace") ?? undefined
+    return { name: "claimWithCode", ...(personId ? { personId } : {}), ...(replaceBandId ? { replaceBandId } : {}) }
+  }
   if (parts.length === 3 && parts[1] === "sharing" && parts[2] === "invite") return { name: "invite" }
   if (parts.length === 3 && parts[1] === "invites") return { name: "acceptInvite", token: parts[2] }
   return null
@@ -52,7 +57,13 @@ export function buildOwnerHash(route: OwnerRoute): string {
     case "person": return `#/me/people/${segment(route.personId)}`
     case "section": return `#/me/people/${segment(route.personId)}/${route.section}`
     case "preview": return `#/me/people/${segment(route.personId)}/preview`
-    case "claimWithCode": return "#/me/bands/claim"
+    case "claimWithCode": {
+      const params = new URLSearchParams()
+      if (route.personId) params.set("person", route.personId)
+      if (route.replaceBandId) params.set("replace", route.replaceBandId)
+      const query = params.toString()
+      return `#/me/bands/claim${query ? `?${query}` : ""}`
+    }
     case "invite": return "#/me/sharing/invite"
     case "acceptInvite": return `#/me/invites/${segment(route.token)}`
     case "band": return `#/b/${segment(route.bandId)}`
