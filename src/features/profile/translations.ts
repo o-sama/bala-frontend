@@ -30,6 +30,10 @@ interface Copy {
   lastUpdated: string
   /** Count of strict food allergies shown on the profile band; a function so each language can pluralize. */
   foodAllergyCount: (count: number) => string
+  birthAge: (age: number) => string
+  birthDate: (formattedDate: string) => string
+  /** Marks owner-written text shown in a language other than the reader's. */
+  writtenIn: (languageName: string) => string
   staffEyebrow: string
   staffHeading: string
   medicalStaffEyebrow: string
@@ -95,6 +99,9 @@ export const translations: Record<SupportedLanguage, Copy> = {
     unlistedNotice: "Foods not listed here have not been marked as safe.",
     lastUpdated: "Last updated",
     foodAllergyCount: (count) => `${count} food ${count === 1 ? "allergy" : "allergies"}`,
+    birthAge: (age) => `Age ${age}`,
+    birthDate: (date) => `Born ${date}`,
+    writtenIn: (name) => `Written in ${name}`,
     staffEyebrow: "Please show the kitchen",
     staffHeading: "I am allergic to these foods.",
     medicalStaffEyebrow: "Please show medical personnel",
@@ -175,6 +182,9 @@ export const translations: Record<SupportedLanguage, Copy> = {
     unlistedNotice: "Les aliments absents de cette liste ne sont pas indiqués comme sûrs.",
     lastUpdated: "Dernière mise à jour",
     foodAllergyCount: (count) => `${count} ${count === 1 ? "allergie alimentaire" : "allergies alimentaires"}`,
+    birthAge: (age) => `${age} ${age === 1 ? "an" : "ans"}`,
+    birthDate: (date) => `Date de naissance\u202f: ${date}`,
+    writtenIn: (name) => `Rédigé en ${name}`,
     staffEyebrow: "Veuillez montrer à la cuisine",
     staffHeading: "Je suis allergique à ces aliments.",
     medicalStaffEyebrow: "Veuillez montrer au personnel médical",
@@ -255,6 +265,9 @@ export const translations: Record<SupportedLanguage, Copy> = {
     unlistedNotice: "Los alimentos que no aparecen aquí no se han marcado como seguros.",
     lastUpdated: "Última actualización",
     foodAllergyCount: (count) => `${count} ${count === 1 ? "alergia alimentaria" : "alergias alimentarias"}`,
+    birthAge: (age) => `${age} ${age === 1 ? "año" : "años"}`,
+    birthDate: (date) => `Fecha de nacimiento: ${date}`,
+    writtenIn: (name) => `Escrito en ${name}`,
     staffEyebrow: "Muestre esto a la cocina",
     staffHeading: "Soy alérgico a estos alimentos.",
     medicalStaffEyebrow: "Muestre esto al personal médico",
@@ -335,6 +348,9 @@ export const translations: Record<SupportedLanguage, Copy> = {
     unlistedNotice: "الأطعمة غير المذكورة هنا لم تُحدَّد على أنها آمنة.",
     lastUpdated: "آخر تحديث",
     foodAllergyCount: (count) => `حساسيات غذائية: ${count}`,
+    birthAge: (age) => `العمر: ${age}`,
+    birthDate: (date) => `تاريخ الميلاد: ${date}`,
+    writtenIn: (name) => `مكتوب بلغة: ${name}`,
     staffEyebrow: "يرجى عرضه على المطبخ",
     staffHeading: "لدي حساسية تجاه هذه الأطعمة.",
     medicalStaffEyebrow: "يرجى عرضه على الطاقم الطبي",
@@ -415,6 +431,9 @@ export const translations: Record<SupportedLanguage, Copy> = {
     unlistedNotice: "Burada listelenmeyen yiyecekler güvenli olarak işaretlenmemiştir.",
     lastUpdated: "Son güncelleme",
     foodAllergyCount: (count) => `${count} gıda alerjisi`,
+    birthAge: (age) => `${age} yaşında`,
+    birthDate: (date) => `Doğum tarihi: ${date}`,
+    writtenIn: (name) => `Yazıldığı dil: ${name}`,
     staffEyebrow: "Lütfen mutfağa gösterin",
     staffHeading: "Bu yiyeceklere alerjim var.",
     medicalStaffEyebrow: "Lütfen sağlık personeline gösterin",

@@ -2,6 +2,8 @@ import type { MouseEvent } from "react"
 import { ChevronDown, HeartPulse, Phone } from "lucide-react"
 
 import { EMERGENCY_HEADING_ID, telHref } from "@/features/profile/emergency-links"
+import { localizeEpinephrineLocation } from "@/features/profile/localized-profile-text"
+import { OriginalLanguageMarker } from "@/features/profile/original-language-marker"
 import type { EmergencyInfo } from "@/features/profile/profile-data"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
 
@@ -23,7 +25,7 @@ interface EmergencySummaryProps {
  */
 export function EmergencySummary({ emergencyInfo, language }: EmergencySummaryProps) {
   const copy = translations[language]
-  const location = emergencyInfo.epinephrineLocationTranslations?.[language] ?? emergencyInfo.epinephrineLocation
+  const location = localizeEpinephrineLocation(emergencyInfo, language)
   const contactLabel = emergencyInfo.contactName || emergencyInfo.contactPhone
 
   return (
@@ -35,7 +37,12 @@ export function EmergencySummary({ emergencyInfo, language }: EmergencySummaryPr
         <HeartPulse aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
         <div className="min-w-0">
           <p className="font-bold">{emergencyInfo.carriesEpinephrine ? copy.carriesEpinephrine : copy.emergencyInformation}</p>
-          {emergencyInfo.carriesEpinephrine && location && <p className="text-sm text-foreground">{location}</p>}
+          {emergencyInfo.carriesEpinephrine && location && (
+            <p className="text-sm text-foreground">
+              <span lang={location.language} dir="auto">{location.text}</span>
+              <OriginalLanguageMarker sourceLanguage={location.language} viewerLanguage={language} className="ms-2" />
+            </p>
+          )}
         </div>
       </div>
       <div className="flex flex-wrap gap-2">

@@ -5,6 +5,7 @@ import { getCustomFoodAllergies } from "@/features/profile/custom-food-allergies
 import { FoodIcon } from "@/features/profile/food-icon"
 import { groupSelectedFoods, type PublicProfile } from "@/features/profile/profile-data"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
+import { OriginalLanguageMarker } from "@/features/profile/original-language-marker"
 
 interface FoodAllergyBoardProps {
   profile: PublicProfile
@@ -49,8 +50,9 @@ export function FoodAllergyBoard({ profile, language }: FoodAllergyBoardProps) {
             <dt className="text-sm font-semibold leading-tight text-muted-foreground">{bookingCopy[language].otherAllergies}</dt>
             <dd className="m-0 flex flex-wrap gap-2">
               {customAllergies.map((allergy) => (
-                <span key={allergy.id} lang={allergy.language} dir="auto" className={`${chipClassName} ps-3`}>
-                  {allergy.text}
+                <span key={allergy.id} className="inline-flex max-w-full flex-col gap-1">
+                  <span lang={allergy.language} dir="auto" className={`${chipClassName} ps-3`}>{allergy.text}</span>
+                  <OriginalLanguageMarker sourceLanguage={allergy.language} viewerLanguage={language} className="ps-1" />
                 </span>
               ))}
             </dd>

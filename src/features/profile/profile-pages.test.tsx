@@ -413,3 +413,30 @@ describe("profile priorities", () => {
     expect(screen.getByText("الجوز")).toBeInTheDocument()
   })
 })
+
+describe("opt-in birth details and original-language markers", () => {
+  it("shows the age on the band in the visitor and staff views", () => {
+    const profile = { ...taliaProfile, birth: { display: "age" as const, age: 8 } }
+    const { unmount } = render(<PublicProfilePage profile={profile} language="en" onShowToStaff={handlers.onShowToStaff} />)
+    expect(screen.getByRole("region", { name: "Talia" })).toHaveTextContent("Age 8")
+    unmount()
+    render(<StaffViewPage profile={profile} language="en" section="food" onLanguageChange={handlers.onLanguageChange} onBack={handlers.onBack} />)
+    expect(screen.getByRole("region", { name: "Talia" })).toHaveTextContent("Age 8")
+  })
+
+  it("shows the full birth date when chosen", () => {
+    const profile = { ...taliaProfile, birth: { display: "date" as const, date: "2018-06-15" } }
+    render(<PublicProfilePage profile={profile} language="en" onShowToStaff={handlers.onShowToStaff} />)
+    const expected = new Intl.DateTimeFormat("en-CA", { dateStyle: "long" }).format(new Date(2018, 5, 15))
+    expect(screen.getByRole("region", { name: "Talia" })).toHaveTextContent(expected)
+  })
+
+  it("marks owner-written text shown in a language other than the reader's", () => {
+    const profile = { ...taliaProfile, customFoodAllergies: [{ id: "golden-kiwi", name: { fr: "Kiwi doré" } }] }
+    const { unmount } = render(<PublicProfilePage profile={profile} language="en" onShowToStaff={handlers.onShowToStaff} />)
+    expect(screen.getByText("Written in Français")).toBeInTheDocument()
+    unmount()
+    render(<PublicProfilePage profile={profile} language="fr" onShowToStaff={handlers.onShowToStaff} />)
+    expect(screen.queryByText(/Rédigé en|Written in/)).not.toBeInTheDocument()
+  })
+})

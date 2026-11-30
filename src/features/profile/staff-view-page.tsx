@@ -30,6 +30,7 @@ import { StaffPreparationChecklist } from "@/features/profile/staff-preparation-
 import { StaffSensitivityBoard } from "@/features/profile/staff-sensitivity-board"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
 import { cn } from "@/lib/utils"
+import { formatBirth } from "@/features/profile/birth-text"
 
 interface StaffViewPageProps {
   profile: PublicProfile
@@ -47,6 +48,7 @@ export function StaffViewPage({ profile, language, onLanguageChange, section = "
   const [isLargeText, setIsLargeText] = useLargeText()
   const [checkedItems, setCheckedItems] = useState<string[]>([])
   const copy = translations[language]
+  const birthText = formatBirth(profile.birth, language)
   const groups = groupSelectedFoods(profile.selectedFoodIds)
   const selectedFoods = groups.flatMap((group) => group.foods)
   const dietaryConditions = getSelectedDietaryConditions(profile.dietaryConditionIds)
@@ -81,7 +83,9 @@ export function StaffViewPage({ profile, language, onLanguageChange, section = "
           {visibleSection === "medicine" ? <Pill aria-hidden="true" className="size-4" /> : <TriangleAlert aria-hidden="true" className="size-4" />}
           {visibleSection === "medicine" ? copy.medicalStaffEyebrow : copy.staffEyebrow}
         </>}
-      />
+      >
+        {birthText ? <p className="font-semibold">{birthText}</p> : undefined}
+      </ProfileBand>
 
       <CommunicationTools
         key={`${profile.id}:${visibleSection}:${language}`}

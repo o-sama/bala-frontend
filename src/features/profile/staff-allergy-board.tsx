@@ -5,6 +5,7 @@ import { FoodIcon } from "@/features/profile/food-icon"
 import type { Food } from "@/features/profile/profile-data"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
 import { IconTile } from "@/components/bala/icon-tile"
+import { OriginalLanguageMarker } from "@/features/profile/original-language-marker"
 
 interface StaffAllergyBoardProps {
   foods: Food[]
@@ -44,6 +45,7 @@ export function StaffAllergyBoard({ foods, customAllergies, language }: StaffAll
               <div className="min-w-0">
                 <p className="ticket-food" lang={allergy.language} dir="auto">{allergy.text}</p>
                 <p className="text-xs font-medium text-muted-foreground">{bookingCopy[language].otherAllergies}</p>
+                <OriginalLanguageMarker sourceLanguage={allergy.language} viewerLanguage={language} />
               </div>
             </li>
           ))}

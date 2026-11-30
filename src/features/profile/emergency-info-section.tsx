@@ -5,6 +5,8 @@ import type { EmergencyInfo } from "@/features/profile/profile-data"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
 import { AccentCard } from "@/components/bala/accent-card"
 import { IconTile } from "@/components/bala/icon-tile"
+import { OriginalLanguageMarker } from "@/features/profile/original-language-marker"
+import { localizeEpinephrineLocation } from "@/features/profile/localized-profile-text"
 
 interface EmergencyInfoSectionProps {
   emergencyInfo: EmergencyInfo
@@ -14,8 +16,7 @@ interface EmergencyInfoSectionProps {
 export function EmergencyInfoSection({ emergencyInfo, language }: EmergencyInfoSectionProps) {
   const copy = translations[language]
   const hasContact = Boolean(emergencyInfo.contactName || emergencyInfo.contactPhone)
-  const epinephrineLocation =
-    emergencyInfo.epinephrineLocationTranslations?.[language] ?? emergencyInfo.epinephrineLocation
+  const location = localizeEpinephrineLocation(emergencyInfo, language)
 
   return (
     <AccentCard accent="alert" className="@container/emergency" aria-labelledby={EMERGENCY_HEADING_ID}>
@@ -34,10 +35,11 @@ export function EmergencyInfoSection({ emergencyInfo, language }: EmergencyInfoS
             <Syringe className="mt-0.5 size-5 shrink-0 text-alert" />
             <div>
               <p className="font-bold">{copy.carriesEpinephrine}</p>
-              {epinephrineLocation && (
-                <p className="text-sm text-secondary-foreground">
-                  {copy.location}: {epinephrineLocation}
-                </p>
+              {location && (
+                <>
+                  <p className="text-sm text-secondary-foreground">{copy.location}: {location.text}</p>
+                  <OriginalLanguageMarker sourceLanguage={location.language} viewerLanguage={language} />
+                </>
               )}
             </div>
           </div>

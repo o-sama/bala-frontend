@@ -16,6 +16,7 @@ import { MedicineAllergySection } from "@/features/profile/medicine-allergy-sect
 import { getSelectedMedicineAllergies, groupSelectedFoods, type PublicProfile } from "@/features/profile/profile-data"
 import { getProfileSpeechText } from "@/features/profile/profile-speech-text"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
+import { formatBirth } from "@/features/profile/birth-text"
 
 interface PublicProfilePageProps {
   profile: PublicProfile
@@ -40,6 +41,7 @@ export function PublicProfilePage({
   const medicineAllergies = getSelectedMedicineAllergies(profile.medicineAllergyIds)
   const hasMedicineTab = medicineAllergies.length > 0
   const visibleSection = hasMedicineTab ? activeSection : "food"
+  const birthText = formatBirth(profile.birth, language)
   const strictFoodAllergyCount =
     groupSelectedFoods(profile.selectedFoodIds).flatMap((group) => group.foods).length + getCustomFoodAllergies(profile, language).length
   const date = new Intl.DateTimeFormat(copy.locale, { dateStyle: "medium" }).format(
@@ -56,6 +58,7 @@ export function PublicProfilePage({
       {isDemoFallback && <DemoFallbackNotice language={language} />}
 
       <ProfileBand name={profile.fullName} headingId="profile-name">
+        {birthText && <p className="font-semibold">{birthText}</p>}
         <p className="font-semibold">{copy.foodAllergyCount(strictFoodAllergyCount)}</p>
         <p className="text-xs text-white/70">{copy.lastUpdated}: {date}</p>
       </ProfileBand>

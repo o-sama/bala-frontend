@@ -2,6 +2,7 @@ import type { MedicineAllergyDetails } from "@/features/profile/profile-data"
 import { localizeProfileText } from "@/features/profile/localized-profile-text"
 import { interactionCopy } from "@/features/profile/interaction-copy"
 import type { SupportedLanguage } from "@/features/profile/translations"
+import { OriginalLanguageMarker } from "@/features/profile/original-language-marker"
 
 interface MedicineProfileDetailsProps {
   details?: MedicineAllergyDetails
@@ -21,7 +22,10 @@ export function MedicineProfileDetails({ details, language }: MedicineProfileDet
       {fields.map(({ label, value }) => value && (
         <div key={label}>
           <dt className="font-bold">{label}</dt>
-          <dd lang={value.language} dir="auto">{value.text}</dd>
+          <dd>
+            <span lang={value.language} dir="auto">{value.text}</span>
+            <OriginalLanguageMarker sourceLanguage={value.language} viewerLanguage={language} className="ms-2" />
+          </dd>
         </div>
       ))}
     </dl>
