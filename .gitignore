@@ -7,3 +7,7 @@ coverage
 
 output/playwright
 playwright-report
+
+# graphify
+graphify-out/
+.claude/settings.local.json
