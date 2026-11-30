@@ -8,12 +8,15 @@ describe("resolveRoute", () => {
     expect(resolveRoute("#/p/staff", false)).toBe("profile")
   })
 
-  it("gates owner setup when the feature is disabled", () => {
-    expect(resolveRoute("#/owner/alex-demo", false)).toBe("profile")
+  it("sends links to the removed owner prototype to the public profile", () => {
+    expect(resolveRoute("#/owner/alex-demo", true)).toBe("profile")
+    expect(resolveProfileId("#/owner/talia")).toBe("talia")
   })
 
-  it("allows owner setup only when its feature is enabled", () => {
-    expect(resolveRoute("#/owner/alex-demo", true)).toBe("owner")
+  it("gates the owner area behind its feature flag but keeps band links public", () => {
+    expect(resolveRoute("#/me", false)).toBe("profile")
+    expect(resolveRoute("#/me", true)).toBe("owner")
+    expect(resolveRoute("#/b/Kq7vN2xLp9TmRz4bWc8sJd", false)).toBe("band")
   })
 })
 

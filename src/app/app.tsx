@@ -11,12 +11,10 @@ import { StaffViewPage } from "@/features/profile/staff-view-page"
 import { translations } from "@/features/profile/translations"
 import { useViewerLanguage } from "@/app/viewer-preferences"
 import { useHashRoute } from "@/app/use-hash-route"
-import { useOwnerDraft } from "@/app/use-owner-draft"
 
-// Scanning a band only needs the profile; reviews, maps and owner setup load on demand.
+// Scanning a band only needs the profile; reviews and maps load on demand.
 const PlacesPage = lazy(() => import("@/features/reviews/places-page").then((module) => ({ default: module.PlacesPage })))
 const ReviewsPage = lazy(() => import("@/features/reviews/reviews-page").then((module) => ({ default: module.ReviewsPage })))
-const OwnerProfilePage = lazy(() => import("@/features/profile/owner-profile-page").then((module) => ({ default: module.OwnerProfilePage })))
 
 export function App() {
   const { route, profileId, profileSection, navigate } = useHashRoute(featureFlags.ownerSetup)
@@ -25,7 +23,7 @@ export function App() {
   const matchedProfile = getProfileById(profileId)
   const isDemoFallback = !matchedProfile
   const baseProfile = matchedProfile ?? demoProfile
-  const { profile, setSelectedFoodIds, setCustomFoodAllergies } = useOwnerDraft(baseProfile)
+  const profile = baseProfile
 
   useEffect(() => {
     document.documentElement.lang = language
@@ -61,15 +59,6 @@ export function App() {
           isDemoFallback={isDemoFallback}
           theme={theme}
           onThemeChange={setTheme}
-        />
-      )}
-      {featureFlags.ownerSetup && route === "owner" && (
-        <OwnerProfilePage
-          selectedFoodIds={profile.selectedFoodIds}
-          customFoodAllergies={profile.customFoodAllergies ?? []}
-          onCustomFoodAllergiesChange={setCustomFoodAllergies}
-          onSelectedFoodIdsChange={setSelectedFoodIds}
-          onPreview={() => navigate("profile")}
         />
       )}
       </Suspense>
