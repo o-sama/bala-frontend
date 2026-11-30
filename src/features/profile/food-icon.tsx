@@ -1,5 +1,6 @@
 import { Bean, Egg, Fish, Milk, Nut, Shell, Shrimp, Sprout, Wheat, CircleHelp, type LucideIcon } from "lucide-react"
 import { foods, type AllergenFamilyId, type FoodId } from "@/features/profile/profile-data"
+import { IconTile } from "@/components/bala/icon-tile"
 import { cn } from "@/lib/utils"
 
 const paths: Partial<Record<FoodId, string>> = {
@@ -32,10 +33,9 @@ export function FoodIcon({ foodId, className }: FoodIconProps) {
   const path = paths[foodId]
 
   return (
-    <span
-      aria-hidden="true"
+    <IconTile
+      size="md"
       className={cn(
-        "grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-primary",
         food?.familyId === "tree-nuts" && "bg-nut-icon text-nut-ink",
         isLegume && "bg-peanut-icon text-peanut-ink",
         className,
@@ -44,6 +44,6 @@ export function FoodIcon({ foodId, className }: FoodIconProps) {
       {path ? <svg viewBox="0 0 32 32" className="size-7" fill="none">
         <path d={path} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
       </svg> : <Icon className="size-6" />}
-    </span>
+    </IconTile>
   )
 }

@@ -52,28 +52,28 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 
-  /* Page and surfaces: a pale evergreen-tinted page with white surfaces. */
-  --background: #f3f6f4;
-  --canvas: #f3f6f4;
+  /* Page and surfaces: near-white with a faint evergreen tint; white cards. */
+  --background: #f5f8f6;
+  --canvas: #f5f8f6;
   --card: #ffffff;
   --surface: #ffffff;
-  --warm-white: #f7faf8;
-  --muted: #ebf0ed;
-  --selected: #e0ede7;
-  --border: #dbe4df;
+  --warm-white: #f8faf9;
+  --muted: #eaf0ed;
+  --selected: #e2efe8;
+  --border: #dbe1de;
 
   /* Ink */
-  --foreground: #0f231d;
-  --card-foreground: #0f231d;
-  --secondary-foreground: #39514a;
-  --muted-foreground: #566a62;
+  --foreground: #19251f;
+  --card-foreground: #19251f;
+  --secondary-foreground: #44504b;
+  --muted-foreground: #5d6863;
 
-  /* Brand: evergreen strap and actions. */
-  --primary: #0e4536;
+  /* Brand: a muted pine (OKLCH ~0.40 / 0.045 / 165) for the strap and actions; softer than a saturated emerald. */
+  --primary: #2f5042;
   --primary-foreground: #ffffff;
-  --ring: #1d6b55;
-  --strap: #0e4536;
-  --strap-edge: #2a5e4f;
+  --ring: #406e5b;
+  --strap: #2b4a3d;
+  --strap-edge: #4e6b5e;
 
   /* Signal red: allergies and emergencies only. --alert-strong is for fills carrying white text. */
   --alert: #b1132b;
@@ -101,25 +101,25 @@
 /* Dark theme: deep evergreen surfaces; inks lighten, fills that carry white text stay saturated. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --background: #0c1512;
-  --canvas: #0c1512;
-  --card: #13201c;
-  --surface: #13201c;
-  --warm-white: #111c18;
-  --muted: #1a2924;
-  --selected: #183a2f;
-  --border: #263832;
+  --background: #0b110e;
+  --canvas: #0b110e;
+  --card: #131a17;
+  --surface: #131a17;
+  --warm-white: #101714;
+  --muted: #1b221f;
+  --selected: #1d2d26;
+  --border: #28302c;
 
-  --foreground: #e4ede9;
-  --card-foreground: #e4ede9;
-  --secondary-foreground: #bfcec7;
-  --muted-foreground: #95a9a1;
+  --foreground: #e6edea;
+  --card-foreground: #e6edea;
+  --secondary-foreground: #c5cdc9;
+  --muted-foreground: #9da7a2;
 
-  --primary: #74cfab;
-  --primary-foreground: #05231a;
-  --ring: #74cfab;
-  --strap: #134a3b;
-  --strap-edge: #2b6655;
+  --primary: #9acbb4;
+  --primary-foreground: #0c1f17;
+  --ring: #9acbb4;
+  --strap: #263e33;
+  --strap-edge: #40594e;
 
   --alert: #ff8592;
   --alert-strong: #c0213a;
@@ -164,6 +164,11 @@ button,
 label[for] {
   -webkit-tap-highlight-color: transparent;
 }
+
+/*
+ * Radius scale: controls rounded-xl (.75rem), cards and surfaces rounded-2xl (1rem), pills full.
+ * The band (2.75rem) and ticket keep their object shapes.
+ */
 
 /* Page column: content sits directly on the page background; surfaces (cards) carry the structure. */
 .page {
@@ -381,7 +386,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   display: block;
   width: 100%;
   border: 1px solid var(--border);
-  border-radius: .85rem;
+  border-radius: .75rem;
   padding: .8rem 1rem;
   background: var(--card);
   color: var(--foreground);
@@ -392,7 +397,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .review-input::placeholder { color: var(--muted-foreground); opacity: .85; }
 .review-layout { display: grid; gap: 1.5rem; align-items: start; }
 .review-layout > * { min-width: 0; }
-.place-map { height: 340px; border-radius: 1.5rem; overflow: hidden; background: var(--muted); }
+.place-map { height: 340px; border-radius: 1rem; overflow: hidden; background: var(--muted); }
 .map-placeholder {
   display: grid;
   justify-items: center;
@@ -401,7 +406,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   min-height: 260px;
   padding: 2rem 1.25rem;
   border: 1px solid var(--border);
-  border-radius: 1.5rem;
+  border-radius: 1rem;
   background: var(--warm-white);
   text-align: center;
 }

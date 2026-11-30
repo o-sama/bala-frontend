@@ -4,6 +4,7 @@ import { bookingCopy } from "@/features/profile/booking-copy"
 import { FoodIcon } from "@/features/profile/food-icon"
 import type { Food } from "@/features/profile/profile-data"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
+import { IconTile } from "@/components/bala/icon-tile"
 
 interface StaffAllergyBoardProps {
   foods: Food[]
@@ -37,9 +38,9 @@ export function StaffAllergyBoard({ foods, customAllergies, language }: StaffAll
           ))}
           {customAllergies.map((allergy) => (
             <li key={allergy.id} className="flex min-w-0 items-center gap-3 border-b border-dashed border-border px-2 py-3">
-              <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-primary">
-                <UtensilsCrossed className="size-5" />
-              </span>
+              <IconTile>
+                <UtensilsCrossed />
+              </IconTile>
               <div className="min-w-0">
                 <p className="ticket-food" lang={allergy.language} dir="auto">{allergy.text}</p>
                 <p className="text-xs font-medium text-muted-foreground">{bookingCopy[language].otherAllergies}</p>

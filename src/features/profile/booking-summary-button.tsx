@@ -6,6 +6,7 @@ import { bookingCopy } from "@/features/profile/booking-copy"
 import { getBookingSummary, getPublicProfileUrl } from "@/features/profile/booking-summary"
 import type { PublicProfile } from "@/features/profile/profile-data"
 import type { SupportedLanguage } from "@/features/profile/translations"
+import { Notice } from "@/components/bala/notice"
 
 interface BookingSummaryButtonProps {
   profile: PublicProfile
@@ -41,9 +42,9 @@ export function BookingSummaryButton({ profile, language }: BookingSummaryButton
       <span role="status" className="sr-only">{status === "copied" ? copy.copied : ""}</span>
       {status === "error" && (
         <div className="space-y-2 rounded-xl border border-border bg-muted/40 p-3">
-          <p role="alert" className="text-sm text-alert">{copy.error}</p>
+          <Notice tone="danger">{copy.error}</Notice>
           <label htmlFor={summaryId} className="block text-sm font-semibold">{copy.summary}</label>
-          <textarea id={summaryId} readOnly dir="auto" rows={8} value={manualSummary} onFocus={(event) => event.currentTarget.select()} className="w-full rounded-lg border border-border bg-card p-3 text-sm leading-6" />
+          <textarea id={summaryId} readOnly dir="auto" rows={8} value={manualSummary} onFocus={(event) => event.currentTarget.select()} className="w-full rounded-xl border border-border bg-card p-3 text-sm leading-6" />
         </div>
       )}
     </div>

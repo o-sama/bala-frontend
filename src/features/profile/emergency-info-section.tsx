@@ -3,7 +3,8 @@ import { ExternalLink, HeartPulse, Phone, Syringe } from "lucide-react"
 import { EMERGENCY_HEADING_ID, telHref } from "@/features/profile/emergency-links"
 import type { EmergencyInfo } from "@/features/profile/profile-data"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
-import { AccentCard } from "@/components/ui/accent-card"
+import { AccentCard } from "@/components/bala/accent-card"
+import { IconTile } from "@/components/bala/icon-tile"
 
 interface EmergencyInfoSectionProps {
   emergencyInfo: EmergencyInfo
@@ -19,9 +20,9 @@ export function EmergencyInfoSection({ emergencyInfo, language }: EmergencyInfoS
   return (
     <AccentCard accent="alert" className="@container/emergency" aria-labelledby={EMERGENCY_HEADING_ID}>
       <header className="flex items-center gap-3 border-b border-border px-5 py-4 text-alert">
-        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-alert/10">
-          <HeartPulse className="size-5" />
-        </span>
+        <IconTile tone="alert">
+          <HeartPulse />
+        </IconTile>
         <div>
           <h2 id={EMERGENCY_HEADING_ID} tabIndex={-1} className="text-lg font-bold">{copy.emergencyInformation}</h2>
           <p className="text-xs font-semibold">{copy.emergencyServicesInstruction}</p>

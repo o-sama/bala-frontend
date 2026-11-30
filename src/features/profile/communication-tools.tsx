@@ -7,6 +7,7 @@ import { interactionCopy } from "@/features/profile/interaction-copy"
 import { getRecommendedVoices, getVoicesWhenReady, selectBestVoice, speechRates } from "@/features/profile/speech-synthesis"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
 import { cn } from "@/lib/utils"
+import { Notice } from "@/components/bala/notice"
 
 interface CommunicationToolsProps {
   children?: ReactNode
@@ -28,6 +29,10 @@ export function CommunicationTools({ language, speechText, isLargeText, onLargeT
   const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window && "SpeechSynthesisUtterance" in window
   const matchingVoices = getRecommendedVoices(voices, copy.locale)
   const hasVoiceChoice = matchingVoices.length > 1
+  const voiceItems: Record<string, string> = {
+    automatic: controls.automaticVoice,
+    ...Object.fromEntries(matchingVoices.map((voice) => [voice.voiceURI, `${voice.name} (${voice.lang})`])),
+  }
 
   useEffect(() => {
     if (!canSpeak) return
@@ -108,7 +113,8 @@ export function CommunicationTools({ language, speechText, isLargeText, onLargeT
             {isSpeaking ? copy.stopReading : copy.readAloud}
           </Button>
           {hasVoiceChoice && (
-            <Select dir={copy.direction} value={voiceUri || "automatic"} onValueChange={(value) => {
+            <Select items={voiceItems} value={voiceUri || "automatic"} onValueChange={(value) => {
+              if (value === null) return
               stopSpeech()
               setVoiceUri(value === "automatic" ? "" : value)
               setError("")
@@ -128,8 +134,8 @@ export function CommunicationTools({ language, speechText, isLargeText, onLargeT
         </Button>
         {children}
       </div>
-      {!canSpeak && <p role="status" className="text-sm text-alert">{controls.noVoice}</p>}
-      {error && <p role="alert" className="text-sm font-semibold text-alert">{error}</p>}
+      {!canSpeak && <Notice tone="danger" role="status">{controls.noVoice}</Notice>}
+      {error && <Notice tone="danger" className="font-semibold">{error}</Notice>}
     </section>
   )
 }

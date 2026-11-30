@@ -2,7 +2,8 @@ import { ShieldAlert, WheatOff } from "lucide-react"
 
 import type { DietaryCondition } from "@/features/profile/profile-data"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
-import { AccentCard } from "@/components/ui/accent-card"
+import { AccentCard } from "@/components/bala/accent-card"
+import { IconTile } from "@/components/bala/icon-tile"
 
 interface StaffDietaryConditionBoardProps {
   dietaryConditions: DietaryCondition[]
@@ -22,9 +23,9 @@ export function StaffDietaryConditionBoard({ dietaryConditions, language }: Staf
     >
       <header className="border-b border-border px-5 py-4">
         <h2 id={`staff-condition-${condition.id}`} className="flex items-start gap-3 text-xl font-bold leading-tight">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-condition-panel">
-            <WheatOff className="size-6" />
-          </span>
+          <IconTile tone="condition" size="md">
+            <WheatOff />
+          </IconTile>
           {copy.celiacStaffHeading}
         </h2>
       </header>

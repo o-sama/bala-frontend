@@ -5,6 +5,8 @@ import { hasMapsConfiguration, loadGoogleMaps, toSelectedPlace, type GooglePlace
 import type { SupportedLanguage } from "@/features/profile/translations"
 import { reviewCopy, type ReviewCopy } from "./review-copy"
 import type { SelectedPlace } from "./review-data"
+import { IconTile } from "@/components/bala/icon-tile"
+import { Notice } from "@/components/bala/notice"
 
 interface PlacePickerProps { onSelect: (place: SelectedPlace | null) => void; language: SupportedLanguage }
 type PickerStatus = Exclude<keyof ReviewCopy["picker"], "findPlace" | "searchLabel" | "mapLabel" | "unavailableLabel" | "unavailableHeading" | "unavailableBody">
@@ -83,7 +85,7 @@ export function PlacePicker({ onSelect, language }: PlacePickerProps) {
   if (!hasMapsConfiguration()) {
     return (
       <section className="map-placeholder" aria-label={copy.unavailableLabel}>
-        <div className="grid size-14 place-items-center rounded-2xl bg-card text-primary"><MapPin className="size-7" /></div>
+        <IconTile tone="surface" size="lg"><MapPin /></IconTile>
         <h2 className="text-xl font-bold">{copy.unavailableHeading}</h2>
         <p className="max-w-md text-sm leading-relaxed text-muted-foreground">{copy.unavailableBody}</p>
       </section>
@@ -94,7 +96,7 @@ export function PlacePicker({ onSelect, language }: PlacePickerProps) {
     <section className="space-y-3" aria-label={copy.findPlace}>
       <div className="flex items-center gap-2 font-bold"><Search className="size-4" /><span>{copy.findPlace}</span></div>
       <div ref={searchRef} />
-      <p role="status" className="text-sm text-muted-foreground">{copy[status]}</p>
+      <Notice>{copy[status]}</Notice>
       {failed && <Button variant="outline" onClick={() => { setFailed(false); setStatus("loading"); setAttempt((current) => current + 1) }}>{reviewCopy[language].tryAgain}</Button>}
       <div ref={mapRef} className={`place-map ${failed ? "hidden" : ""}`} aria-label={copy.mapLabel} />
     </section>

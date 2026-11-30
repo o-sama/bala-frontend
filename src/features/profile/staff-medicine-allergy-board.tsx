@@ -3,7 +3,8 @@ import { Pill, ShieldAlert } from "lucide-react"
 import { MedicineProfileDetails } from "@/features/profile/medicine-profile-details"
 import type { MedicineAllergy, PublicProfile } from "@/features/profile/profile-data"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
-import { AccentCard } from "@/components/ui/accent-card"
+import { AccentCard } from "@/components/bala/accent-card"
+import { IconTile } from "@/components/bala/icon-tile"
 
 interface StaffMedicineAllergyBoardProps {
   medicineAllergies: MedicineAllergy[]
@@ -23,9 +24,9 @@ export function StaffMedicineAllergyBoard({ medicineAllergies, language, details
     >
       <header className="border-b border-border px-5 py-4">
         <h2 id="staff-medicine-allergies-heading" className="flex items-start gap-3 text-xl font-bold leading-tight">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-medicine-panel">
-            <Pill className="size-6" />
-          </span>
+          <IconTile tone="medicine" size="md">
+            <Pill />
+          </IconTile>
           {copy.medicineAllergiesStaffHeading}
         </h2>
       </header>

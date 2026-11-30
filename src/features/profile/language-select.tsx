@@ -8,9 +8,11 @@ interface LanguageSelectProps {
   onChange: (language: SupportedLanguage) => void
 }
 
+const languageItems = Object.fromEntries(supportedLanguages.map((language) => [language, translations[language].languageName]))
+
 export function LanguageSelect({ value, onChange }: LanguageSelectProps) {
   return (
-    <Select dir={translations[value].direction} value={value} onValueChange={(next) => onChange(next as SupportedLanguage)}>
+    <Select items={languageItems} value={value} onValueChange={(next) => { if (next) onChange(next) }}>
       <SelectTrigger aria-label="Language">
         <Globe2 className="size-4" />
         <SelectValue />

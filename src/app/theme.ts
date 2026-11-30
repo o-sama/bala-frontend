@@ -10,7 +10,7 @@ export type Theme = "light" | "dark"
 const STORAGE_KEY = "bala.theme"
 const DARK_QUERY = "(prefers-color-scheme: dark)"
 /** Browser UI colour (address bar, status bar) per theme; matches the page background. */
-const BROWSER_THEME_COLORS: Record<Theme, string> = { light: "#f3f6f4", dark: "#0c1512" }
+const BROWSER_THEME_COLORS: Record<Theme, string> = { light: "#f5f8f6", dark: "#0b110e" }
 
 export function resolveTheme(preference: ThemePreference, systemPrefersDark: boolean): Theme {
   if (preference === "system") return systemPrefersDark ? "dark" : "light"

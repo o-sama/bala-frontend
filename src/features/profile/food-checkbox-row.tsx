@@ -15,7 +15,6 @@ export function FoodCheckboxRow({ foodId, checked, onCheckedChange }: FoodCheckb
 
   return (
     <label
-      htmlFor={foodId}
       className={cn(
         "flex min-h-14 cursor-pointer items-center gap-3 rounded-xl px-3 transition-colors hover:bg-muted/70",
         checked && "bg-selected hover:bg-selected",
@@ -26,7 +25,6 @@ export function FoodCheckboxRow({ foodId, checked, onCheckedChange }: FoodCheckb
         {translations.en.foods[foodId]}
       </span>
       <Checkbox
-        id={foodId}
         checked={checked}
         aria-labelledby={labelId}
         onCheckedChange={(value) => onCheckedChange(foodId, value === true)}

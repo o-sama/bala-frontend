@@ -3,7 +3,8 @@ import { CircleCheck, MilkOff } from "lucide-react"
 import { CardContent, CardHeader } from "@/components/ui/card"
 import type { Sensitivity } from "@/features/profile/profile-data"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
-import { AccentCard } from "@/components/ui/accent-card"
+import { AccentCard } from "@/components/bala/accent-card"
+import { IconTile } from "@/components/bala/icon-tile"
 
 interface SensitivitySectionProps {
   sensitivities: Sensitivity[]
@@ -17,9 +18,9 @@ export function SensitivitySection({ sensitivities, language }: SensitivitySecti
     <AccentCard as="div" accent="sensitivity" className="text-foreground">
       <CardHeader className="gap-2 px-5 pt-5">
         <h2 className="flex items-center gap-2 text-base font-bold text-sensitivity-ink">
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-sensitivity-panel">
-            <CircleCheck className="size-5" />
-          </span>
+          <IconTile tone="sensitivity">
+            <CircleCheck />
+          </IconTile>
           {copy.sensitivitiesHeading}
         </h2>
         <p className="text-xs leading-5 text-muted-foreground">{copy.sensitivityExplanation}</p>

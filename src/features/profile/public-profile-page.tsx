@@ -85,16 +85,16 @@ export function PublicProfilePage({
             <TabsList aria-label={copy.allergyProfile}>
               <TabsTrigger
                 value="food"
-                className="border-primary/30 bg-primary/5 text-primary data-[state=active]:border-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+                className="data-active:text-alert"
               >
-                <ShieldAlert className="size-5 shrink-0" />
+                <ShieldAlert aria-hidden="true" className="size-5 shrink-0" />
                 <span>{copy.foodAllergies}</span>
               </TabsTrigger>
               <TabsTrigger
                 value="medicine"
-                className="border-medicine-border bg-medicine-panel text-medicine-ink data-[state=active]:border-medicine-strong data-[state=active]:bg-medicine-strong data-[state=active]:text-white"
+                className="data-active:text-medicine-ink"
               >
-                <Pill className="size-5 shrink-0" />
+                <Pill aria-hidden="true" className="size-5 shrink-0" />
                 <span>{copy.medicineAllergiesHeading}</span>
               </TabsTrigger>
             </TabsList>

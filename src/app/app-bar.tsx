@@ -1,7 +1,7 @@
 import { AppNavigation } from "@/app/app-navigation"
 import type { ThemePreference } from "@/app/theme"
 import { buildRouteHash, type AppRoute } from "@/app/use-hash-route"
-import { BalaWordmark } from "@/features/profile/bala-wordmark"
+import { BalaWordmark } from "@/components/bala/bala-wordmark"
 import { LanguageSelect } from "@/features/profile/language-select"
 import { ThemeSelect } from "@/features/profile/theme-select"
 import type { SupportedLanguage } from "@/features/profile/translations"

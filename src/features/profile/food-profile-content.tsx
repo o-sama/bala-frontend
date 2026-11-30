@@ -10,7 +10,8 @@ import {
 } from "@/features/profile/profile-data"
 import { SensitivitySection } from "@/features/profile/sensitivity-section"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
-import { AccentCard } from "@/components/ui/accent-card"
+import { AccentCard } from "@/components/bala/accent-card"
+import { IconTile } from "@/components/bala/icon-tile"
 
 interface FoodProfileContentProps {
   profile: PublicProfile
@@ -46,9 +47,9 @@ export function FoodProfileContent({ profile, language }: FoodProfileContentProp
           <AccentCard accent="primary">
             <div className="space-y-2 px-5 py-4">
               <h2 className="flex items-center gap-2 text-lg font-bold text-foreground">
-                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted">
-                  <Utensils className="size-5" />
-                </span>
+                <IconTile>
+                  <Utensils />
+                </IconTile>
                 {copy.preparationHeading}
               </h2>
               <p className="text-sm leading-6 text-secondary-foreground">{copy.avoidCrossContact} {copy.cannotAccommodate}</p>

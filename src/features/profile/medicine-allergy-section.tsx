@@ -4,7 +4,8 @@ import { CardContent, CardHeader } from "@/components/ui/card"
 import { MedicineProfileDetails } from "@/features/profile/medicine-profile-details"
 import type { MedicineAllergy, PublicProfile } from "@/features/profile/profile-data"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
-import { AccentCard } from "@/components/ui/accent-card"
+import { AccentCard } from "@/components/bala/accent-card"
+import { IconTile } from "@/components/bala/icon-tile"
 
 interface MedicineAllergySectionProps {
   medicineAllergies: MedicineAllergy[]
@@ -19,9 +20,9 @@ export function MedicineAllergySection({ medicineAllergies, language, details }:
     <AccentCard as="div" accent="medicine" className="text-foreground">
       <CardHeader className="gap-2 px-5 pt-5">
         <h2 className="flex items-center gap-2 text-lg font-bold text-medicine-ink">
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-medicine-panel">
-            <Pill className="size-5" />
-          </span>
+          <IconTile tone="medicine">
+            <Pill />
+          </IconTile>
           {copy.medicineAllergiesHeading}
         </h2>
         <p className="text-xs leading-5 text-muted-foreground">{copy.medicineAllergyExplanation}</p>

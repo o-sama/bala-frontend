@@ -3,6 +3,7 @@ import { ImagePlus, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { MAX_PHOTOS, PHOTO_TYPES, ReviewError, toReviewErrorCode, validatePhotoFiles, type ReviewErrorCode, type ReviewPhoto } from "./review-data"
 import type { ReviewCopy } from "./review-copy"
+import { Notice } from "@/components/bala/notice"
 
 export function PhotoPreview({ photo, alt }: { photo: ReviewPhoto; alt: string }) {
   const imageRef = useRef<HTMLImageElement>(null)
@@ -66,7 +67,7 @@ export function ReviewPhotos({ photos, onChange, onBusyChange, copy }: ReviewPho
           if (files.length) void addPhotos(files)
         }} />
       </label>
-      {error && <p role="alert" className="text-sm text-alert">{copy.errors[error]}</p>}
+      {error && <Notice tone="danger">{copy.errors[error]}</Notice>}
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
         {photos.map((photo, index) => (
           <div key={photo.id} className="relative">

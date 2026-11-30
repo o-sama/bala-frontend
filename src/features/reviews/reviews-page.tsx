@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { ArrowUpRight, MapPin, NotebookPen, Plus, ShieldCheck, Star } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button-variants"
 import { buildRouteHash } from "@/app/use-hash-route"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
 import { fetchPlaceDetails, googleMapsLink, hasMapsConfiguration } from "./google-maps"
@@ -8,6 +9,8 @@ import { reviewCopy, type ReviewCopy } from "./review-copy"
 import { toReviewErrorCode, type PlaceReview, type ReviewErrorCode, type SelectedPlace } from "./review-data"
 import { PhotoPreview } from "./review-photos"
 import { reviewRepository } from "./review-repository"
+import { IconTile } from "@/components/bala/icon-tile"
+import { Notice } from "@/components/bala/notice"
 
 interface ReviewCardProps {
   review: PlaceReview
@@ -33,7 +36,7 @@ function ReviewCard({ review, copy, locale }: ReviewCardProps) {
   }, [review.placeId])
 
   return (
-    <article className="space-y-4 rounded-3xl border border-border bg-card p-5 sm:p-6">
+    <article className="space-y-4 rounded-2xl border border-border bg-card p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-border bg-warm-white p-4">
         <div>
           <h2 className="text-xl font-bold">{place?.name || copy.savedPlace}</h2>
@@ -108,24 +111,24 @@ export function ReviewsPage({ profileId, language }: ReviewsPageProps) {
           <h1 className="text-3xl font-bold tracking-tight">{copy.reviewsHeading}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{copy.reviewsIntro}</p>
         </div>
-        <Button asChild><a href={buildRouteHash("places", profileId)}><Plus aria-hidden="true" className="size-4" />{copy.writeReview}</a></Button>
+        <a href={buildRouteHash("places", profileId)} className={buttonVariants()}><Plus aria-hidden="true" className="size-4" />{copy.writeReview}</a>
       </div>
       <p className="flex items-start gap-2 rounded-2xl bg-warm-white p-4 text-xs leading-relaxed text-muted-foreground">
         <NotebookPen aria-hidden="true" className="size-4 shrink-0" />{copy.localOnlyNotice}
       </p>
-      {loading && <p role="status" className="text-sm text-muted-foreground">{copy.loadingReviews}</p>}
+      {loading && <Notice>{copy.loadingReviews}</Notice>}
       {error && (
-        <div role="alert" className="space-y-3 rounded-2xl bg-nut-panel p-4 text-sm text-alert">
+        <Notice tone="danger" emphasis="soft" className="[&>div]:space-y-3">
           <p>{copy.errors[error]}</p>
           <Button variant="outline" onClick={retry}>{copy.tryAgain}</Button>
-        </div>
+        </Notice>
       )}
       {!loading && !error && reviews.length === 0 && (
-        <div className="grid justify-items-center gap-4 rounded-3xl border border-dashed border-border bg-warm-white px-5 py-16 text-center">
-          <span className="grid size-14 place-items-center rounded-2xl bg-selected"><MapPin aria-hidden="true" className="size-6" /></span>
+        <div className="grid justify-items-center gap-4 rounded-2xl border border-dashed border-border bg-warm-white px-5 py-16 text-center">
+          <IconTile tone="selected" size="lg"><MapPin /></IconTile>
           <h2 className="text-xl font-bold">{copy.emptyHeading}</h2>
           <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">{copy.emptyBody}</p>
-          <Button asChild><a href={buildRouteHash("places", profileId)}>{copy.reviewFirstPlace}</a></Button>
+          <a href={buildRouteHash("places", profileId)} className={buttonVariants()}>{copy.reviewFirstPlace}</a>
         </div>
       )}
       {!error && <div className="space-y-4">{reviews.map((review) => <ReviewCard key={review.id} review={review} copy={copy} locale={locale} />)}</div>}

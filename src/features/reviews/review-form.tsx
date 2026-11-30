@@ -16,6 +16,7 @@ import {
 import { ReviewPhotos } from "./review-photos"
 import { ReviewTags } from "./review-tags"
 import { StarRating } from "./star-rating"
+import { Notice } from "@/components/bala/notice"
 
 interface ReviewFormProps {
   place: SelectedPlace | null
@@ -58,7 +59,7 @@ export function ReviewForm({ place, onSave, language }: ReviewFormProps) {
   }
 
   return (
-    <section className="rounded-3xl border border-border bg-card p-5 sm:p-6" aria-labelledby="review-heading">
+    <section className="rounded-2xl border border-border bg-card p-5 sm:p-6" aria-labelledby="review-heading">
       <h2 id="review-heading" className="text-xl font-bold">{copy.formHeading}</h2>
       <p className="mt-1 text-sm text-muted-foreground">{copy.formIntro}</p>
       <div className="my-5 flex items-start gap-3 rounded-2xl bg-muted p-4" aria-live="polite">
@@ -101,7 +102,7 @@ export function ReviewForm({ place, onSave, language }: ReviewFormProps) {
           <ReviewPhotos photos={photos} onChange={setPhotos} onBusyChange={setPhotosBusy} copy={copy} />
           <ReviewTags tags={tags} pending={pendingTag} onPendingChange={setPendingTag} onChange={setTags} copy={copy} />
         </fieldset>
-        {error && <p role="alert" className="rounded-xl bg-nut-panel p-3 text-sm text-alert">{copy.errors[error]}</p>}
+        {error && <Notice tone="danger" emphasis="soft">{copy.errors[error]}</Notice>}
         <Button type="submit" size="lg" className="w-full" disabled={saving || photosBusy}>
           {saving ? copy.savingReview : copy.saveReview}
         </Button>

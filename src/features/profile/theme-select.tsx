@@ -18,8 +18,8 @@ export function ThemeSelect({ value, onChange, language }: ThemeSelectProps) {
   const Icon = icons[value]
 
   return (
-    <Select dir={copy.direction} value={value} onValueChange={(next) => onChange(next as ThemePreference)}>
-      <SelectTrigger aria-label={`${copy.appearance}: ${copy.themes[value]}`} className="size-10 justify-center px-0 [&>svg:last-child]:hidden">
+    <Select value={value} onValueChange={(next) => { if (next) onChange(next) }}>
+      <SelectTrigger aria-label={`${copy.appearance}: ${copy.themes[value]}`} className="size-10 justify-center px-0 [&>[data-slot=select-icon]]:hidden">
         <Icon aria-hidden="true" className="size-4" />
       </SelectTrigger>
       <SelectContent align="end">

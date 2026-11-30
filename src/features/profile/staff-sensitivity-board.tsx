@@ -2,7 +2,7 @@ import { MilkOff } from "lucide-react"
 
 import type { Sensitivity } from "@/features/profile/profile-data"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
-import { AccentCard } from "@/components/ui/accent-card"
+import { AccentCard } from "@/components/bala/accent-card"
 
 interface StaffSensitivityBoardProps {
   sensitivities: Sensitivity[]

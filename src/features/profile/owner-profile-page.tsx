@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { FoodCheckboxRow } from "@/features/profile/food-checkbox-row"
 import { foods, familyOrder, type FoodId, type CustomFoodAllergy } from "@/features/profile/profile-data"
 import { translations } from "@/features/profile/translations"
+import { Notice } from "@/components/bala/notice"
 
 interface OwnerProfilePageProps {
   selectedFoodIds: FoodId[]
@@ -61,7 +62,7 @@ export function OwnerProfilePage({ selectedFoodIds, customFoodAllergies, onSelec
         <Search className="size-4 text-muted-foreground" /><span className="sr-only">Search foods</span>
         <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search foods" className="min-w-0 grow bg-transparent text-sm outline-none" />
       </label>
-      <Accordion type="multiple" value={search ? groups.map((group) => group.familyId) : expandedFamilies} onValueChange={setExpandedFamilies}>
+      <Accordion multiple value={search ? groups.map((group) => group.familyId) : expandedFamilies} onValueChange={(value) => setExpandedFamilies(value as string[])}>
         {groups.map((group) => (
           <AccordionItem key={group.familyId} value={group.familyId}>
             <AccordionTrigger>
@@ -80,7 +81,7 @@ export function OwnerProfilePage({ selectedFoodIds, customFoodAllergies, onSelec
           <label className="grow"><span className="sr-only">Custom food name</span><input maxLength={maxCustomNameLength} value={customName} onChange={(event) => { setCustomName(event.target.value); setCustomError("") }} placeholder="Food name" className="min-h-11 w-full rounded-xl border border-border px-3" /></label>
           <Button type="submit" variant="outline"><Plus className="size-4" /> Add food</Button>
         </form>
-        {customError && <p role="alert" className="text-sm text-alert">{customError}</p>}
+        {customError && <Notice tone="danger">{customError}</Notice>}
         <ul className="space-y-2">
           {customFoodAllergies.map((allergy) => (
             <li key={allergy.id} className="flex items-center justify-between gap-3">

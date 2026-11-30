@@ -30,7 +30,7 @@ export function PlacesPage({ profileId, language, onSaved }: PlacesPageProps) {
       <PlacePicker onSelect={setPlace} language={language} />
       <div className="review-layout">
         <ReviewForm place={place} onSave={saveReview} language={language} />
-        <aside className="space-y-4 rounded-3xl bg-warm-white p-5 sm:p-6">
+        <aside className="space-y-4 rounded-2xl bg-warm-white p-5 sm:p-6">
           <h2 className="text-lg font-bold">{copy.tipsHeading}</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">{copy.tipsStory}</p>
           <p className="text-sm leading-relaxed text-muted-foreground">{copy.tipsTags}</p>
