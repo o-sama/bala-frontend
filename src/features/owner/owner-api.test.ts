@@ -1,0 +1,166 @@
+import { beforeEach, describe, expect, it } from "vitest"
+
+import { createLocalOwnerApi, OwnerApiError, type OwnerApi, type OwnerErrorCode } from "./owner-api"
+import { devAccounts, seedBands } from "./owner-seed"
+import { memoryStore } from "./owner-store"
+
+const [admin, coParent, grandparent] = devAccounts
+
+async function expectError(promise: Promise<unknown>, code: OwnerErrorCode) {
+  await expect(promise).rejects.toBeInstanceOf(OwnerApiError)
+  await expect(promise).rejects.toMatchObject({ code })
+}
+
+let accountId: string
+let api: OwnerApi
+
+beforeEach(() => {
+  accountId = admin.id
+  api = createLocalOwnerApi(memoryStore(), () => accountId, () => new Date(2026, 10, 30))
+})
+
+function as(account: { id: string }) {
+  accountId = account.id
+}
+
+async function inviteAndAccept(personId: string, account: (typeof devAccounts)[number], role: "viewer" | "editor" | "admin") {
+  const invite = await api.createInvite({ email: account.email, access: [{ personId, role }] })
+  as(account)
+  await api.acceptInvite(invite.id)
+  as(admin)
+}
+
+describe("people", () => {
+  it("makes the creator an admin and allows only one 'Me' per account", async () => {
+    const me = await api.createPerson({ fullName: "Alex Morgan", relationship: "self" })
+    expect(me.myRole).toBe("admin")
+    expect(me.firstName).toBe("Alex")
+    expect(me.visibility.nameDisplay).toBe("full")
+    await expectError(api.createPerson({ fullName: "Alex Again", relationship: "self" }), "selfExists")
+    await api.createPerson({ fullName: "Sam Morgan", relationship: "cared-for" })
+    expect((await api.listPeople()).map((person) => person.firstName).sort()).toEqual(["Alex", "Sam"])
+  })
+
+  it("hides people the account has no access to", async () => {
+    const sam = await api.createPerson({ fullName: "Sam Morgan", relationship: "cared-for" })
+    as(coParent)
+    expect(await api.listPeople()).toEqual([])
+    await expectError(api.getPerson(sam.id), "notFound")
+  })
+})
+
+describe("saving sections", () => {
+  it("marks sections complete, bumps the version and rejects stale writes", async () => {
+    const sam = await api.createPerson({ fullName: "Sam Morgan", relationship: "cared-for" })
+    const saved = await api.updateSection(sam.id, "foods", { selectedFoodIds: ["peanut"] }, sam.version)
+    expect(saved.profile.selectedFoodIds).toEqual(["peanut"])
+    expect(saved.completedSections).toContain("foods")
+    expect(saved.version).toBe(sam.version + 1)
+    await expectError(api.updateSection(sam.id, "foods", { selectedFoodIds: [] }, sam.version), "invalid")
+  })
+
+  it("clears the date of birth when the details patch sends null", async () => {
+    const sam = await api.createPerson({ fullName: "Sam Morgan", relationship: "cared-for" })
+    const withDate = await api.updateSection(sam.id, "details", { dateOfBirth: "2018-06-15" }, sam.version)
+    expect(withDate.dateOfBirth).toBe("2018-06-15")
+    const cleared = await api.updateSection(sam.id, "details", { dateOfBirth: null }, withDate.version)
+    expect(cleared.dateOfBirth).toBeUndefined()
+  })
+
+  it("lets editors change visibility but stops viewers from editing anything", async () => {
+    const sam = await api.createPerson({ fullName: "Sam Morgan", relationship: "cared-for" })
+    await inviteAndAccept(sam.id, coParent, "editor")
+    await inviteAndAccept(sam.id, grandparent, "viewer")
+
+    as(coParent)
+    const asEditor = await api.updateSection(sam.id, "visibility", { birthDisplay: "age" }, sam.version)
+    expect(asEditor.visibility.birthDisplay).toBe("age")
+
+    as(grandparent)
+    await expectError(api.updateSection(sam.id, "foods", { selectedFoodIds: ["peanut"] }, asEditor.version), "forbidden")
+    await expectError(api.updateSection(sam.id, "visibility", { nameDisplay: "full" }, asEditor.version), "forbidden")
+  })
+})
+
+describe("bands", () => {
+  it("claims an unclaimed band with its code and serves the public profile", async () => {
+    const sam = await api.createPerson({ fullName: "Sam Morgan", relationship: "cared-for" })
+    const [band] = seedBands
+    expect(await api.getBand(band.id)).toEqual({ status: "unclaimed" })
+    await expectError(api.claimBand({ bandId: band.id, code: "WRONG-CODE", personId: sam.id }), "invalidCode")
+
+    const claimed = await api.claimBand({ bandId: band.id, code: band.code, personId: sam.id })
+    expect(claimed).toMatchObject({ id: band.id, personId: sam.id, status: "active" })
+    const resolved = await api.getBand(band.id)
+    expect(resolved.status).toBe("active")
+    if (resolved.status === "active") expect(resolved.publicProfile.fullName).toBe("Sam")
+    await expectError(api.claimBand({ bandId: band.id, code: band.code, personId: sam.id }), "bandUnavailable")
+  })
+
+  it("treats unknown and disabled bands as disabled, and disables bands when a person is deleted", async () => {
+    expect(await api.getBand("no-such-band")).toEqual({ status: "disabled" })
+    const sam = await api.createPerson({ fullName: "Sam Morgan", relationship: "cared-for" })
+    const [first, second] = seedBands
+    await api.claimBand({ bandId: first.id, code: first.code, personId: sam.id })
+    await api.claimBand({ bandId: second.id, code: second.code, personId: sam.id })
+    await api.disableBand(first.id)
+    expect(await api.getBand(first.id)).toEqual({ status: "disabled" })
+    await api.deletePerson(sam.id)
+    expect(await api.getBand(second.id)).toEqual({ status: "disabled" })
+  })
+
+  it("allows only admins to claim bands", async () => {
+    const sam = await api.createPerson({ fullName: "Sam Morgan", relationship: "cared-for" })
+    await inviteAndAccept(sam.id, coParent, "editor")
+    as(coParent)
+    const [band] = seedBands
+    await expectError(api.claimBand({ bandId: band.id, code: band.code, personId: sam.id }), "forbidden")
+  })
+})
+
+describe("sharing", () => {
+  it("never leaves a person without an admin", async () => {
+    const sam = await api.createPerson({ fullName: "Sam Morgan", relationship: "cared-for" })
+    await expectError(api.setRole(sam.id, admin.id, "viewer"), "lastAdmin")
+    await expectError(api.removeMember(sam.id, admin.id), "lastAdmin")
+    await expectError(api.leave(sam.id), "lastAdmin")
+  })
+
+  it("lets non-admins leave", async () => {
+    const sam = await api.createPerson({ fullName: "Sam Morgan", relationship: "cared-for" })
+    await inviteAndAccept(sam.id, coParent, "viewer")
+    as(coParent)
+    await api.leave(sam.id)
+    expect(await api.listPeople()).toEqual([])
+  })
+
+  it("grants only the invited people and keeps existing roles", async () => {
+    const sam = await api.createPerson({ fullName: "Sam Morgan", relationship: "cared-for" })
+    const lina = await api.createPerson({ fullName: "Lina Morgan", relationship: "cared-for" })
+    await inviteAndAccept(sam.id, coParent, "editor")
+
+    const invite = await api.createInvite({ email: coParent.email, access: [{ personId: sam.id, role: "viewer" }, { personId: lina.id, role: "viewer" }] })
+    as(coParent)
+    await api.acceptInvite(invite.id)
+    const people = await api.listPeople()
+    expect(people.find((person) => person.id === sam.id)?.myRole).toBe("editor")
+    expect(people.find((person) => person.id === lina.id)?.myRole).toBe("viewer")
+  })
+
+  it("only accepts an invite for the invited email", async () => {
+    const sam = await api.createPerson({ fullName: "Sam Morgan", relationship: "cared-for" })
+    const invite = await api.createInvite({ email: coParent.email, access: [{ personId: sam.id, role: "viewer" }] })
+    as(grandparent)
+    await expectError(api.acceptInvite(invite.id), "forbidden")
+  })
+
+  it("shows member emails to admins only", async () => {
+    const sam = await api.createPerson({ fullName: "Sam Morgan", relationship: "cared-for" })
+    await inviteAndAccept(sam.id, coParent, "viewer")
+    expect((await api.listMembers(sam.id)).find((member) => member.accountId === coParent.id)?.email).toBe(coParent.email)
+    as(coParent)
+    const members = await api.listMembers(sam.id)
+    expect(members.every((member) => member.email === "")).toBe(true)
+    expect(members.map((member) => member.role).sort()).toEqual(["admin", "viewer"])
+  })
+})
