@@ -12,6 +12,7 @@ function person(overrides: Partial<Person> = {}): Person {
     firstName: "Sam",
     relationship: "cared-for",
     myRole: "admin",
+    isSelf: false,
     profile: {
       ...emptyProfileContent(),
       selectedFoodIds: ["peanut"],
@@ -29,11 +30,13 @@ describe("ageOn", () => {
   it("increments on the birthday, not before", () => {
     expect(ageOn("2018-06-15", new Date(2026, 5, 14))).toBe(7)
     expect(ageOn("2018-06-15", new Date(2026, 5, 15))).toBe(8)
+    expect(ageOn("2018-06-15", new Date(2026, 5, 16))).toBe(8)
   })
 
   it("treats a 29 February birthday as passed on 1 March in non-leap years", () => {
     expect(ageOn("2016-02-29", new Date(2026, 1, 28))).toBe(9)
     expect(ageOn("2016-02-29", new Date(2026, 2, 1))).toBe(10)
+    expect(ageOn("2016-02-29", new Date(2028, 1, 29))).toBe(12)
   })
 })
 

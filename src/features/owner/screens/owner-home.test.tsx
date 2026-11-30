@@ -65,6 +65,15 @@ describe("owner home", () => {
     expect(within(list).getByRole("link", { name: /Lina Morgan/ })).toHaveTextContent("Editor")
   })
 
+  it("still offers 'Me' to an account that only co-manages someone else's own profile", async () => {
+    const alexSelf = await api.createPerson({ fullName: "Alex Morgan", relationship: "self" })
+    const invite = await api.createInvite({ email: jordan.email, access: [{ personId: alexSelf.id, role: "admin" }] })
+    accountId = jordan.id
+    await api.acceptInvite(invite.id)
+    renderArea("#/me/people/new")
+    expect(await screen.findByRole("radio", { name: /^Me/ })).toBeInTheDocument()
+  })
+
   it("does not offer 'Me' again once the account has its own profile", async () => {
     await api.createPerson({ fullName: "Alex Morgan", relationship: "self" })
     renderArea("#/me/people/new")

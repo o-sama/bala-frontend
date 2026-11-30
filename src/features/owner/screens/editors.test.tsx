@@ -133,13 +133,16 @@ describe("section editors", () => {
     expect((await saved()).completedSections).toContain("sensitivities")
   })
 
-  it("shows viewers a read-only notice instead of the form", async () => {
+  it("shows viewers the full details read-only, including what isn't public", async () => {
+    sam = await api.updateSection(sam.id, "emergency", { emergencyInfo: { carriesEpinephrine: false, contactPhone: "+1 416-555-0142" } }, sam.version)
+    sam = await api.updateSection(sam.id, "visibility", { showContactPhone: false }, sam.version)
     const invite = await api.createInvite({ email: jordan.email, access: [{ personId: sam.id, role: "viewer" }] })
     accountId = jordan.id
     await api.acceptInvite(invite.id)
-    openEditor("foods")
+    openEditor("emergency")
     expect(await screen.findByText(/You can view this profile but not change it/)).toBeInTheDocument()
+    expect(screen.getByLabelText("Emergency contact phone")).toHaveValue("+1 416-555-0142")
+    expect(screen.getByLabelText("Emergency contact phone")).toBeDisabled()
     expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument()
-    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument()
   })
 })

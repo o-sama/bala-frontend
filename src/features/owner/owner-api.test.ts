@@ -56,7 +56,7 @@ describe("saving sections", () => {
     expect(saved.profile.selectedFoodIds).toEqual(["peanut"])
     expect(saved.completedSections).toContain("foods")
     expect(saved.version).toBe(sam.version + 1)
-    await expectError(api.updateSection(sam.id, "foods", { selectedFoodIds: [] }, sam.version), "invalid")
+    await expectError(api.updateSection(sam.id, "foods", { selectedFoodIds: [] }, sam.version), "conflict")
   })
 
   it("clears the date of birth when the details patch sends null", async () => {
@@ -171,5 +171,59 @@ describe("sharing", () => {
     const members = await api.listMembers(sam.id)
     expect(members.every((member) => member.email === "")).toBe(true)
     expect(members.map((member) => member.role).sort()).toEqual(["admin", "viewer"])
+  })
+})
+
+describe("review fixes", () => {
+  it("hides birth details again when the date of birth is removed", async () => {
+    let sam = await api.createPerson({ fullName: "Sam Morgan", relationship: "cared-for" })
+    sam = await api.updateSection(sam.id, "details", { dateOfBirth: "2018-06-15" }, sam.version)
+    sam = await api.updateSection(sam.id, "visibility", { birthDisplay: "date" }, sam.version)
+    sam = await api.updateSection(sam.id, "details", { dateOfBirth: null }, sam.version)
+    expect(sam.visibility.birthDisplay).toBe("hidden")
+    sam = await api.updateSection(sam.id, "details", { dateOfBirth: "2018-06-15" }, sam.version)
+    expect(sam.visibility.birthDisplay).toBe("hidden")
+  })
+
+  it("rejects a date of birth in the future", async () => {
+    const sam = await api.createPerson({ fullName: "Sam Morgan", relationship: "cared-for" })
+    await expectError(api.updateSection(sam.id, "details", { dateOfBirth: "2026-12-01" }, sam.version), "invalid")
+  })
+
+  it("reports a stale write as a conflict, distinct from invalid input", async () => {
+    const sam = await api.createPerson({ fullName: "Sam Morgan", relationship: "cared-for" })
+    await api.updateSection(sam.id, "foods", { selectedFoodIds: ["peanut"] }, sam.version)
+    await expectError(api.updateSection(sam.id, "foods", { selectedFoodIds: [] }, sam.version), "conflict")
+    await expectError(api.createInvite({ email: "not-an-email", access: [{ personId: sam.id, role: "viewer" }] }), "invalid")
+  })
+
+  it("marks only the caller's own 'Me' profile as self", async () => {
+    const me = await api.createPerson({ fullName: "Alex Morgan", relationship: "self" })
+    expect(me.isSelf).toBe(true)
+    await inviteAndAccept(me.id, coParent, "admin")
+    as(coParent)
+    expect((await api.getPerson(me.id)).isSelf).toBe(false)
+    const jordanSelf = await api.createPerson({ fullName: "Jordan Morgan", relationship: "self" })
+    expect(jordanSelf.isSelf).toBe(true)
+  })
+
+  it("lets an admin claim a disabled band again with its code", async () => {
+    const sam = await api.createPerson({ fullName: "Sam Morgan", relationship: "cared-for" })
+    const lina = await api.createPerson({ fullName: "Lina Morgan", relationship: "cared-for" })
+    const [band] = seedBands
+    await api.claimBand({ bandId: band.id, code: band.code, personId: sam.id })
+    await api.deletePerson(sam.id)
+    expect(await api.getBand(band.id)).toEqual({ status: "disabled" })
+    await expectError(api.claimBand({ bandId: band.id, code: "WRONG", personId: lina.id }), "invalidCode")
+    await api.claimBand({ bandId: band.id, code: band.code, personId: lina.id })
+    expect((await api.getBand(band.id)).status).toBe("active")
+  })
+
+  it("keeps an existing admin's role when they accept a viewer invite", async () => {
+    const sam = await api.createPerson({ fullName: "Sam Morgan", relationship: "cared-for" })
+    await inviteAndAccept(sam.id, coParent, "admin")
+    await inviteAndAccept(sam.id, coParent, "viewer")
+    as(coParent)
+    expect((await api.getPerson(sam.id)).myRole).toBe("admin")
   })
 })

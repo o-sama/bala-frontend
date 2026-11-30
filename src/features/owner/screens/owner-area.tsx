@@ -51,7 +51,7 @@ export function OwnerArea({ language, onLanguageChange = () => {} }: OwnerAreaPr
     if (people.status === "loading") return <Notice>{copy.loading}</Notice>
     if (people.status === "error") return <Notice tone="danger" emphasis="soft">{copy.errors[people.code]}</Notice>
     const list = people.people
-    const hasSelf = list.some((person) => person.relationship === "self" && person.myRole === "admin")
+    const hasSelf = list.some((person) => person.isSelf)
     const onCreated = (person: Person) => { refresh(); goTo({ name: "person", personId: person.id }) }
 
     if (!route || route.name === "me") {

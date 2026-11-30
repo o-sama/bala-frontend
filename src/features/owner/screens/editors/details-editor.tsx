@@ -13,7 +13,9 @@ export function DetailsEditor({ person, language, canEdit }: EditorProps) {
   const { draft, setDraft, dirty, save } = useDraft(person, "details", () => ({
     fullName: person.fullName, firstName: person.firstName, dateOfBirth: person.dateOfBirth ?? "",
   }))
-  const today = new Date().toISOString().slice(0, 10)
+  // Local calendar date: an ISO (UTC) date would allow tomorrow in the evening in the Americas.
+  const now = new Date()
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`
 
   return (
     <SectionEditor personId={person.id} title={copy.sections.details} language={language} canEdit={canEdit} dirty={dirty}

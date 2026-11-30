@@ -67,7 +67,11 @@ export function SectionEditor({ personId, title, language, canEdit, dirty, allow
           </div>
         </form>
       ) : (
-        <Notice emphasis="soft" role="note">{copy.readOnly}</Notice>
+        // Viewers see every detail, including non-public ones, but cannot change anything.
+        <div className="space-y-5">
+          <Notice emphasis="soft" role="note">{copy.readOnly}</Notice>
+          <fieldset disabled className="min-w-0 space-y-5">{children}</fieldset>
+        </div>
       )}
       <AlertDialog open={guard.confirmOpen} onOpenChange={(open) => { if (!open) guard.cancel() }}>
         <AlertDialogContent>

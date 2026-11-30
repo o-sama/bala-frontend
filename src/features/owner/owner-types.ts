@@ -52,6 +52,8 @@ export interface Person {
   /** ISO date (YYYY-MM-DD); opt-in and private unless shown via visibility.birthDisplay. */
   dateOfBirth?: string
   myRole: Role
+  /** True only for the signed-in account's own ("Me") profile; drives whether "Me" can be added again. */
+  isSelf: boolean
   profile: OwnerProfileContent
   visibility: Visibility
   completedSections: SectionId[]

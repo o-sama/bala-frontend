@@ -6,7 +6,8 @@ import { devAccounts, seedBands, type Account } from "./owner-seed"
 import type { OwnerStore } from "./owner-store"
 import type { Band, Invite, Member, OwnerProfileContent, Person, Relationship, Role, SectionId, Visibility } from "./owner-types"
 
-export type OwnerErrorCode = "forbidden" | "notFound" | "lastAdmin" | "invalidCode" | "bandUnavailable" | "selfExists" | "invalid"
+/** `conflict`: the profile changed since it was loaded (maps to 409/412). `invalid`: bad input. */
+export type OwnerErrorCode = "forbidden" | "notFound" | "lastAdmin" | "invalidCode" | "bandUnavailable" | "selfExists" | "invalid" | "conflict"
 
 /** Errors carry a code the UI translates; the real API will return the same codes. */
 export class OwnerApiError extends Error {
@@ -53,7 +54,7 @@ export interface InviteDetails {
   people: { personId: string; name: string; role: Role }[]
 }
 
-type StoredPerson = Omit<Person, "myRole"> & { selfAccountId?: string }
+type StoredPerson = Omit<Person, "myRole" | "isSelf"> & { selfAccountId?: string }
 type Membership = { personId: string; accountId: string; role: Role }
 type StoredBand = { id: string; code: string; status: "unclaimed" | "active" | "disabled"; personId?: string; claimedAt?: string }
 type StoredInvite = Invite & { invitedBy: string }
@@ -90,9 +91,13 @@ export function createLocalOwnerApi(store: OwnerStore, getAccountId: () => strin
     return { person, role: membership.role }
   }
 
-  function withRole({ selfAccountId: _self, ...person }: StoredPerson, role: Role): Person {
-    void _self
-    return { ...person, myRole: role }
+  function withRole({ selfAccountId, ...person }: StoredPerson, role: Role): Person {
+    return { ...person, myRole: role, isSelf: selfAccountId !== undefined && selfAccountId === getAccountId() }
+  }
+
+  function localToday(): string {
+    const today = now()
+    return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`
   }
 
   async function assertNotLastAdmin(personId: string, accountId: string) {
@@ -113,8 +118,14 @@ export function createLocalOwnerApi(store: OwnerStore, getAccountId: () => strin
     if (section === "details") {
       const { dateOfBirth, fullName, firstName } = patch as DetailsPatch
       const next = { ...person, fullName: fullName?.trim() || person.fullName, firstName: firstName?.trim() || person.firstName }
-      if (dateOfBirth === null) delete next.dateOfBirth
-      else if (dateOfBirth !== undefined) next.dateOfBirth = dateOfBirth
+      if (dateOfBirth === null) {
+        // Removing the date also withdraws it from the band, so re-entering it later never republishes it silently.
+        delete next.dateOfBirth
+        next.visibility = { ...next.visibility, birthDisplay: "hidden" }
+      } else if (dateOfBirth !== undefined) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) || dateOfBirth > localToday()) throw new OwnerApiError("invalid")
+        next.dateOfBirth = dateOfBirth
+      }
       return next
     }
     return { ...person, profile: { ...person.profile, ...(patch as Partial<OwnerProfileContent>) } }
@@ -168,7 +179,7 @@ export function createLocalOwnerApi(store: OwnerStore, getAccountId: () => strin
 
     async updateSection(id, section, patch, expectedVersion) {
       const { person, role } = await access(id, section === "visibility" ? "editVisibility" : "editContent")
-      if (person.version !== expectedVersion) throw new OwnerApiError("invalid")
+      if (person.version !== expectedVersion) throw new OwnerApiError("conflict")
       const patched = applyPatch(person, section, patch)
       const completed = contentSections.includes(section) && !patched.completedSections.includes(section)
         ? [...patched.completedSections, section]
@@ -212,7 +223,8 @@ export function createLocalOwnerApi(store: OwnerStore, getAccountId: () => strin
       await access(personId, "manageBands")
       await ensureSeeded()
       const band = await store.get<StoredBand>(bandKey(bandId))
-      if (!band || band.status !== "unclaimed") throw new OwnerApiError("bandUnavailable")
+      // Disabled bands (e.g. after their profile was deleted) can be claimed again by an admin holding the code.
+      if (!band || band.status === "active") throw new OwnerApiError("bandUnavailable")
       if (band.code !== code.trim()) throw new OwnerApiError("invalidCode")
       const claimed: StoredBand = { ...band, status: "active", personId, claimedAt: now().toISOString() }
       await store.put(bandKey(bandId), claimed)
