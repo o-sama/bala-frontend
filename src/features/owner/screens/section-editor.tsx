@@ -16,14 +16,17 @@ interface SectionEditorProps {
   title: string
   language: SupportedLanguage
   canEdit: boolean
-  /** True when the fields differ from what is saved. */
+  /** True when the fields differ from what is saved (drives the unsaved-changes warning). */
   dirty: boolean
-  onSave: () => Promise<void>
+  /** Allow saving without changes, e.g. confirming "none" for a section never saved before. */
+  allowUnchangedSave?: boolean
+  /** Resolve to false when field validation failed: stay on the editor without a save error. */
+  onSave: () => Promise<void | false>
   children: ReactNode
 }
 
 /** Shared shell for every section editor: explicit Save/Cancel, read-only for viewers, unsaved-changes guard. */
-export function SectionEditor({ personId, title, language, canEdit, dirty, onSave, children }: SectionEditorProps) {
+export function SectionEditor({ personId, title, language, canEdit, dirty, allowUnchangedSave = false, onSave, children }: SectionEditorProps) {
   const copy = ownerCopy[language]
   const profileHash = buildOwnerHash({ name: "person", personId })
   const guard = useUnsavedGuard(canEdit && dirty)
@@ -32,11 +35,14 @@ export function SectionEditor({ personId, title, language, canEdit, dirty, onSav
 
   async function submit(event: FormEvent) {
     event.preventDefault()
-    if (!dirty || saving) return
+    if ((!dirty && !allowUnchangedSave) || saving) return
     setSaving(true)
     setError(null)
     try {
-      await onSave()
+      if ((await onSave()) === false) {
+        setSaving(false)
+        return
+      }
       guard.leave(profileHash)
     } catch (cause) {
       console.error("Bala could not save the section.", cause)
@@ -57,7 +63,7 @@ export function SectionEditor({ personId, title, language, canEdit, dirty, onSav
           {error && <Notice tone="danger" emphasis="soft">{error}</Notice>}
           <div className="flex flex-wrap gap-2 border-t border-border pt-5">
             <a href={profileHash} className={buttonVariants({ variant: "outline", size: "lg" })}>{copy.cancel}</a>
-            <Button type="submit" size="lg" className="flex-1 sm:flex-none" disabled={!dirty || saving}>{saving ? copy.saving : copy.save}</Button>
+            <Button type="submit" size="lg" className="flex-1 sm:flex-none" disabled={(!dirty && !allowUnchangedSave) || saving}>{saving ? copy.saving : copy.save}</Button>
           </div>
         </form>
       ) : (

@@ -1,16 +1,17 @@
 import { Checkbox } from "@/components/ui/checkbox"
 import { FoodIcon } from "@/features/profile/food-icon"
 import type { FoodId } from "@/features/profile/profile-data"
-import { translations } from "@/features/profile/translations"
+import { translations, type SupportedLanguage } from "@/features/profile/translations"
 import { cn } from "@/lib/utils"
 
 interface FoodCheckboxRowProps {
   foodId: FoodId
   checked: boolean
   onCheckedChange: (foodId: FoodId, checked: boolean) => void
+  language?: SupportedLanguage
 }
 
-export function FoodCheckboxRow({ foodId, checked, onCheckedChange }: FoodCheckboxRowProps) {
+export function FoodCheckboxRow({ foodId, checked, onCheckedChange, language = "en" }: FoodCheckboxRowProps) {
   const labelId = `${foodId}-label`
 
   return (
@@ -22,7 +23,7 @@ export function FoodCheckboxRow({ foodId, checked, onCheckedChange }: FoodCheckb
     >
       <FoodIcon foodId={foodId} />
       <span id={labelId} className={cn("grow text-sm", checked && "font-bold")}>
-        {translations.en.foods[foodId]}
+        {translations[language].foods[foodId]}
       </span>
       <Checkbox
         checked={checked}

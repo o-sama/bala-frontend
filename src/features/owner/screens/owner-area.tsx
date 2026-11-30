@@ -10,6 +10,7 @@ import { goTo, useOwnerRoute } from "../use-owner-route"
 import { DevAccountSwitcher } from "./dev-account-switcher"
 import { PeopleList } from "./people-list"
 import { ProfilePage } from "./profile-page"
+import { SectionScreen } from "./section-screen"
 import { WhoWillWear } from "./who-will-wear"
 
 type Loaded = { status: "loading" } | { status: "error"; code: OwnerErrorCode | "loadFailed" } | { status: "ready"; people: Person[] }
@@ -54,6 +55,11 @@ export function OwnerArea({ language }: { language: SupportedLanguage }) {
       const person = list.find((candidate) => candidate.id === route.personId)
       if (!person) return <Notice tone="danger" emphasis="soft">{copy.errors.notFound}</Notice>
       return <ProfilePage person={person} language={language} isOnlyPerson={list.length === 1} />
+    }
+    if (route.name === "section") {
+      const person = list.find((candidate) => candidate.id === route.personId)
+      if (!person) return <Notice tone="danger" emphasis="soft">{copy.errors.notFound}</Notice>
+      return <SectionScreen person={person} section={route.section} language={language} />
     }
     return null
   }
