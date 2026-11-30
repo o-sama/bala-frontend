@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { MapPin, Search } from "lucide-react"
+import { ChevronDown, MapPin, PenLine, Search } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { hasMapsConfiguration, loadGoogleMaps, toSelectedPlace, type GooglePlace } from "./google-maps"
 import type { SupportedLanguage } from "@/features/profile/translations"
@@ -7,6 +7,7 @@ import { reviewCopy, type ReviewCopy } from "./review-copy"
 import type { SelectedPlace } from "./review-data"
 import { IconTile } from "@/components/bala/icon-tile"
 import { Notice } from "@/components/bala/notice"
+import { ManualPlaceForm } from "./manual-place-form"
 
 interface PlacePickerProps { onSelect: (place: SelectedPlace | null) => void; language: SupportedLanguage }
 type PickerStatus = Exclude<keyof ReviewCopy["picker"], "findPlace" | "searchLabel" | "mapLabel" | "unavailableLabel" | "unavailableHeading" | "unavailableBody">
@@ -21,6 +22,7 @@ export function PlacePicker({ onSelect, language }: PlacePickerProps) {
   const [status, setStatus] = useState<PickerStatus>("loading")
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const [showManual, setShowManual] = useState(false)
   useEffect(() => { onSelectRef.current = onSelect }, [onSelect])
 
   useEffect(() => {
@@ -84,21 +86,48 @@ export function PlacePicker({ onSelect, language }: PlacePickerProps) {
 
   if (!hasMapsConfiguration()) {
     return (
-      <section className="map-placeholder" aria-label={copy.unavailableLabel}>
-        <IconTile tone="surface" size="lg"><MapPin /></IconTile>
-        <h2 className="text-xl font-bold">{copy.unavailableHeading}</h2>
-        <p className="max-w-md text-sm leading-relaxed text-muted-foreground">{copy.unavailableBody}</p>
+      <section className="space-y-4 rounded-2xl border border-border bg-card p-5 sm:p-6" aria-labelledby="manual-place-heading">
+        <div className="flex items-start gap-3">
+          <IconTile tone="selected"><MapPin /></IconTile>
+          <div>
+            <h2 id="manual-place-heading" className="text-lg font-bold">{reviewCopy[language].manualHeading}</h2>
+            <p className="text-sm leading-relaxed text-muted-foreground">{copy.unavailableBody}</p>
+          </div>
+        </div>
+        <ManualPlaceForm copy={reviewCopy[language]} onSelect={onSelect} />
       </section>
     )
   }
 
   return (
-    <section className="space-y-3" aria-label={copy.findPlace}>
-      <div className="flex items-center gap-2 font-bold"><Search className="size-4" /><span>{copy.findPlace}</span></div>
+    <section className="space-y-4 rounded-2xl border border-border bg-card p-5 sm:p-6" aria-labelledby="place-search-heading">
+      <h2 id="place-search-heading" className="flex items-center gap-2.5 text-lg font-bold">
+        <IconTile><Search /></IconTile>
+        {copy.findPlace}
+      </h2>
       <div ref={searchRef} />
-      <Notice>{copy[status]}</Notice>
+      <Notice tone={failed ? "danger" : "neutral"} role="status">{copy[status]}</Notice>
       {failed && <Button variant="outline" onClick={() => { setFailed(false); setStatus("loading"); setAttempt((current) => current + 1) }}>{reviewCopy[language].tryAgain}</Button>}
       <div ref={mapRef} className={`place-map ${failed ? "hidden" : ""}`} aria-label={copy.mapLabel} />
+      {/* Fallback when search can't find the place or Maps fails to load. */}
+      <div className="border-t border-border pt-4">
+        <button
+          type="button"
+          aria-expanded={showManual || failed}
+          aria-controls="manual-place-panel"
+          onClick={() => setShowManual((open) => !open)}
+          className="flex items-center gap-2 rounded-lg text-sm font-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <PenLine aria-hidden="true" className="size-4" />
+          {reviewCopy[language].manualToggle}
+          <ChevronDown aria-hidden="true" className={`size-4 transition-transform ${showManual || failed ? "rotate-180" : ""}`} />
+        </button>
+        {(showManual || failed) && (
+          <div id="manual-place-panel" className="mt-3">
+            <ManualPlaceForm copy={reviewCopy[language]} onSelect={onSelect} />
+          </div>
+        )}
+      </div>
     </section>
   )
 }

@@ -74,7 +74,7 @@ export function loadGoogleMaps(language?: string): Promise<MapsApi> {
 }
 
 export function toSelectedPlace(place: GooglePlace): SelectedPlace {
-  return { id: place.id, name: place.displayName || "Selected place", address: place.formattedAddress || "" }
+  return { id: place.id, name: place.displayName || "Selected place", address: place.formattedAddress || "", source: "google" }
 }
 
 export async function fetchPlaceDetails(placeId: string) {

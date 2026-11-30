@@ -82,7 +82,8 @@ emergency_info   profile_id (pk), carries_epinephrine, epinephrine_location (jso
                  contact_name, contact_phone, care_plan_url, each optional and owner-published
 bands            id (opaque public ID, in the NFC URL), profile_id (nullable), status
                  (unclaimed|active|disabled), activation_code_hash, batch, claimed_at, created_at
-reviews          id, account_id → accounts, google_place_id, overall_rating (1–5),
+reviews          id, account_id → accounts, google_place_id (nullable), manual_place_name,
+                 manual_place_address (both nullable; user-entered places), overall_rating (1–5),
                  allergy_rating (1–5, nullable), text, tags (text[]), created_at, updated_at
 review_photos    id, review_id → reviews, object_key, content_type, bytes,
                  status (pending|ready|rejected)
@@ -96,7 +97,7 @@ Notes:
 - **Band IDs are opaque and random** (≥ 128 bits, URL-safe). A scan or chip UID proves nothing about
   ownership; claiming requires the separate one-time **activation code**, stored only as a hash.
 - **One profile, many bands:** replacing a lost band disables the old ID and links the new one.
-- **Google place details are not stored**, only the place ID (matches the current prototype and
+- **Google place details are not stored**, only the place ID; a review has either a Google place ID or a user-entered manual place (matches the current prototype and
   Google's terms; details are fetched fresh for display).
 
 ## API sketch

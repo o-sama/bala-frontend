@@ -28,7 +28,7 @@ an ecosystem of related products built around the same owner-managed profile.
 - [x] Language and Large text preferences remembered on the viewer's device.
 - [x] Copy booking summary in the selected language, including exact dining requirements and a canonical profile link, with success feedback and a manual-copy fallback.
 - [x] A hidden owner-setup prototype for selecting foods and adding custom entries.
-- [x] Profile/Places/My reviews navigation, Google Maps place selection when configured, and device-local reviews with ratings, photos, and tags.
+- [x] Profile/Places/My reviews navigation, Google Maps place selection when configured (or a manually entered place when it isn't, or when search can't find it), and device-local reviews with ratings, photos, and tags that can be edited or deleted.
 - [x] Noindex metadata on the prototype; automated build, type, lint, coverage, and mobile/desktop browser checks before Pages deployment.
 
 ### Current limits
@@ -77,7 +77,7 @@ Reviews and photo blobs persist in IndexedDB through `reviewRepository`, scoped 
 5. Optionally set `VITE_GOOGLE_MAPS_MAP_ID` to a production map ID. Development defaults to Google's `DEMO_MAP_ID`.
 6. Restart Vite after changing environment variables.
 
-Without configuration, Places shows an explicit unavailable state. There is no hardcoded Google key or pretend place catalog. With configuration, Google's current `PlaceAutocompleteElement` selects existing places, requests their name/address/location, and centers the embedded Google map. Only the Google Place ID is persisted with user-authored review content; Google business details stay in memory and are fetched fresh for review cards. Reviews are not published to Google.
+Without configuration, Places asks for the place name (and optionally an address) instead; with configuration, the same manual entry is available under "Can’t find it?". Manual places are user-authored, so their name and address are stored with the review. There is no hardcoded Google key or pretend place catalog. With configuration, Google's current `PlaceAutocompleteElement` selects existing places, requests their name/address/location, and centers the embedded Google map. Only the Google Place ID is persisted with user-authored review content; Google business details stay in memory and are fetched fresh for review cards. Reviews are not published to Google.
 
 Before a public launch, provide app-specific public Terms of Use and a Privacy Policy incorporating Google's required terms, and verify attribution and any regional conditions against the [Places policies](https://developers.google.com/maps/documentation/places/web-service/policies). The prototype does not supply legal documents.
 

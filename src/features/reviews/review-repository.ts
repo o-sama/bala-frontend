@@ -36,6 +36,29 @@ async function transaction<T>(mode: IDBTransactionMode, operation: (store: IDBOb
   })
 }
 
+function toStoredFields(draft: ReviewDraft) {
+  // Explicit fields prevent Google names/addresses from accidentally being persisted;
+  // only user-authored manual places keep their name and address.
+  return {
+    placeId: draft.manualPlace ? "" : draft.placeId,
+    manualPlace: draft.manualPlace
+      ? { name: draft.manualPlace.name.trim(), address: draft.manualPlace.address.trim() }
+      : undefined,
+    overallRating: draft.overallRating,
+    allergyRating: draft.allergyRating,
+    text: draft.text.trim(),
+    tags: normalizeTags(draft.tags),
+    photos: draft.photos,
+  }
+}
+
+/** Loads a review only if it belongs to the given profile; profile IDs scope storage, they are not authorization. */
+async function getOwnedReview(profileId: string, reviewId: string): Promise<PlaceReview> {
+  const review = await transaction("readonly", (store) => store.get(reviewId)) as PlaceReview | undefined
+  if (!review || review.profileId !== profileId) throw new ReviewError("reviewNotFound")
+  return review
+}
+
 export const reviewRepository = {
   async list(profileId: string): Promise<PlaceReview[]> {
     const reviews = await transaction("readonly", (store) => store.index("profileId").getAll(profileId))
@@ -45,13 +68,23 @@ export const reviewRepository = {
     const error = validateReview(draft)
     if (error) throw new ReviewError(error)
     if (!profileId.trim()) throw new ReviewError("missingProfile")
-    // Explicit fields prevent Google names/addresses from accidentally being persisted.
-    const review: PlaceReview = {
-      id: crypto.randomUUID(), profileId, createdAt: new Date().toISOString(),
-      placeId: draft.placeId, overallRating: draft.overallRating, allergyRating: draft.allergyRating,
-      text: draft.text.trim(), tags: normalizeTags(draft.tags), photos: draft.photos,
-    }
+    const review: PlaceReview = { id: crypto.randomUUID(), profileId, createdAt: new Date().toISOString(), ...toStoredFields(draft) }
     await transaction("readwrite", (store) => store.add(review))
     return review
+  },
+  async update(profileId: string, reviewId: string, draft: ReviewDraft): Promise<PlaceReview> {
+    const error = validateReview(draft)
+    if (error) throw new ReviewError(error)
+    const existing = await getOwnedReview(profileId, reviewId)
+    const review: PlaceReview = {
+      id: existing.id, profileId: existing.profileId, createdAt: existing.createdAt,
+      updatedAt: new Date().toISOString(), ...toStoredFields(draft),
+    }
+    await transaction("readwrite", (store) => store.put(review))
+    return review
+  },
+  async remove(profileId: string, reviewId: string): Promise<void> {
+    await getOwnedReview(profileId, reviewId)
+    await transaction("readwrite", (store) => store.delete(reviewId))
   },
 }

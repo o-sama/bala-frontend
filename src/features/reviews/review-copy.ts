@@ -25,6 +25,20 @@ export interface ReviewCopy {
   overall: string
   allergyAccommodation: string
   notAssessed: string
+  editReview: string
+  deleteReview: string
+  editHeading: string
+  saveChanges: string
+  cancel: string
+  deleteTitle: string
+  deleteBody: string
+  confirmDelete: string
+  editedOn: (date: string) => string
+  manualToggle: string
+  manualHeading: string
+  placeName: string
+  placeAddress: string
+  usePlace: string
   tagsListLabel: string
   formHeading: string
   formIntro: string
@@ -93,6 +107,20 @@ const en: ReviewCopy = {
   overall: "Overall",
   allergyAccommodation: "Allergy accommodation",
   notAssessed: "Not assessed",
+  editReview: "Edit",
+  deleteReview: "Delete",
+  editHeading: "Edit your review",
+  saveChanges: "Save changes",
+  cancel: "Cancel",
+  deleteTitle: "Delete this review?",
+  deleteBody: "The review and its photos will be removed from this device. This can’t be undone.",
+  confirmDelete: "Delete review",
+  editedOn: (date) => `Edited ${date}`,
+  manualToggle: "Can’t find it? Add it yourself",
+  manualHeading: "Add the place yourself",
+  placeName: "Place name",
+  placeAddress: "Address or area (optional)",
+  usePlace: "Use this place",
   tagsListLabel: "Review tags",
   formHeading: "Review your visit",
   formIntro: "The details that make a difference.",
@@ -132,7 +160,7 @@ const en: ReviewCopy = {
     authFailed: "Google Maps is unavailable. Please try again later.",
     unavailableLabel: "Place search unavailable",
     unavailableHeading: "Your next good find starts here",
-    unavailableBody: "Google Maps search is not connected yet. Once connected, choose an existing place and share your experience.",
+    unavailableBody: "Google Maps search isn’t connected yet. Add the place yourself below.",
   },
   errors: {
     missingPlace: "Choose a place from Google Maps first.",
@@ -153,6 +181,9 @@ const en: ReviewCopy = {
     storageFailed: "Your reviews could not be saved or loaded. Storage may be full or unavailable. Please try again.",
     saveFailed: "Your review could not be saved. Please try again.",
     loadFailed: "Reviews could not be loaded. Please try again.",
+    invalidPlace: "Use up to 100 characters for the place name and 200 for the address.",
+    reviewNotFound: "This review is no longer saved on this device.",
+    deleteFailed: "The review could not be deleted. Please try again.",
   },
 }
 
@@ -180,6 +211,20 @@ const fr: ReviewCopy = {
   overall: "Général",
   allergyAccommodation: "Accueil des allergies",
   notAssessed: "Non évalué",
+  editReview: "Modifier",
+  deleteReview: "Supprimer",
+  editHeading: "Modifier votre avis",
+  saveChanges: "Enregistrer les modifications",
+  cancel: "Annuler",
+  deleteTitle: "Supprimer cet avis ?",
+  deleteBody: "L’avis et ses photos seront supprimés de cet appareil. Cette action est irréversible.",
+  confirmDelete: "Supprimer l’avis",
+  editedOn: (date) => `Modifié le ${date}`,
+  manualToggle: "Introuvable ? Ajoutez-le vous-même",
+  manualHeading: "Ajoutez le lieu vous-même",
+  placeName: "Nom du lieu",
+  placeAddress: "Adresse ou quartier (facultatif)",
+  usePlace: "Utiliser ce lieu",
   tagsListLabel: "Étiquettes de l’avis",
   formHeading: "Évaluez votre visite",
   formIntro: "Les détails qui font la différence.",
@@ -219,7 +264,7 @@ const fr: ReviewCopy = {
     authFailed: "Google Maps est indisponible. Réessayez plus tard.",
     unavailableLabel: "Recherche de lieux indisponible",
     unavailableHeading: "Votre prochaine bonne adresse commence ici",
-    unavailableBody: "La recherche Google Maps n’est pas encore connectée. Une fois connectée, choisissez un lieu existant et partagez votre expérience.",
+    unavailableBody: "La recherche Google Maps n’est pas encore connectée. Ajoutez le lieu vous-même ci-dessous.",
   },
   errors: {
     missingPlace: "Choisissez d’abord un lieu dans Google Maps.",
@@ -240,6 +285,9 @@ const fr: ReviewCopy = {
     storageFailed: "Vos avis n’ont pas pu être enregistrés ou chargés. Le stockage est peut-être plein ou indisponible. Réessayez.",
     saveFailed: "Votre avis n’a pas pu être enregistré. Réessayez.",
     loadFailed: "Les avis n’ont pas pu être chargés. Réessayez.",
+    invalidPlace: "Utilisez au plus 100 caractères pour le nom du lieu et 200 pour l’adresse.",
+    reviewNotFound: "Cet avis n’est plus enregistré sur cet appareil.",
+    deleteFailed: "L’avis n’a pas pu être supprimé. Réessayez.",
   },
 }
 
@@ -267,6 +315,20 @@ const es: ReviewCopy = {
   overall: "General",
   allergyAccommodation: "Atención a alergias",
   notAssessed: "Sin evaluar",
+  editReview: "Editar",
+  deleteReview: "Eliminar",
+  editHeading: "Editar su reseña",
+  saveChanges: "Guardar cambios",
+  cancel: "Cancelar",
+  deleteTitle: "¿Eliminar esta reseña?",
+  deleteBody: "La reseña y sus fotos se eliminarán de este dispositivo. No se puede deshacer.",
+  confirmDelete: "Eliminar reseña",
+  editedOn: (date) => `Editada el ${date}`,
+  manualToggle: "¿No lo encuentra? Añádalo usted",
+  manualHeading: "Añada el lugar usted",
+  placeName: "Nombre del lugar",
+  placeAddress: "Dirección o zona (opcional)",
+  usePlace: "Usar este lugar",
   tagsListLabel: "Etiquetas de la reseña",
   formHeading: "Valore su visita",
   formIntro: "Los detalles que marcan la diferencia.",
@@ -306,7 +368,7 @@ const es: ReviewCopy = {
     authFailed: "Google Maps no está disponible. Inténtelo más tarde.",
     unavailableLabel: "Búsqueda de lugares no disponible",
     unavailableHeading: "Su próximo gran hallazgo empieza aquí",
-    unavailableBody: "La búsqueda de Google Maps aún no está conectada. Cuando lo esté, elija un lugar existente y comparta su experiencia.",
+    unavailableBody: "La búsqueda de Google Maps aún no está conectada. Añada el lugar usted abajo.",
   },
   errors: {
     missingPlace: "Primero elija un lugar de Google Maps.",
@@ -327,6 +389,9 @@ const es: ReviewCopy = {
     storageFailed: "No se pudieron guardar ni cargar sus reseñas. El almacenamiento puede estar lleno o no disponible. Inténtelo de nuevo.",
     saveFailed: "No se pudo guardar su reseña. Inténtelo de nuevo.",
     loadFailed: "No se pudieron cargar las reseñas. Inténtelo de nuevo.",
+    invalidPlace: "Use hasta 100 caracteres para el nombre del lugar y 200 para la dirección.",
+    reviewNotFound: "Esta reseña ya no está guardada en este dispositivo.",
+    deleteFailed: "No se pudo eliminar la reseña. Inténtelo de nuevo.",
   },
 }
 
@@ -354,6 +419,20 @@ const ar: ReviewCopy = {
   overall: "التقييم العام",
   allergyAccommodation: "مراعاة الحساسية",
   notAssessed: "دون تقييم",
+  editReview: "تعديل",
+  deleteReview: "حذف",
+  editHeading: "عدّل مراجعتك",
+  saveChanges: "حفظ التغييرات",
+  cancel: "إلغاء",
+  deleteTitle: "حذف هذه المراجعة؟",
+  deleteBody: "ستُحذف المراجعة وصورها من هذا الجهاز. لا يمكن التراجع عن ذلك.",
+  confirmDelete: "حذف المراجعة",
+  editedOn: (date) => `عُدّلت في ${date}`,
+  manualToggle: "لم تجده؟ أضفه بنفسك",
+  manualHeading: "أضف المكان بنفسك",
+  placeName: "اسم المكان",
+  placeAddress: "العنوان أو المنطقة (اختياري)",
+  usePlace: "استخدم هذا المكان",
   tagsListLabel: "وسوم المراجعة",
   formHeading: "قيّم زيارتك",
   formIntro: "التفاصيل التي تصنع الفرق.",
@@ -393,7 +472,7 @@ const ar: ReviewCopy = {
     authFailed: "خرائط Google غير متاحة. حاول لاحقًا.",
     unavailableLabel: "البحث عن الأماكن غير متاح",
     unavailableHeading: "اكتشافك الجيد القادم يبدأ هنا",
-    unavailableBody: "لم يتم ربط البحث في خرائط Google بعد. بعد الربط، اختر مكانًا موجودًا وشارك تجربتك.",
+    unavailableBody: "لم يتم ربط البحث في خرائط Google بعد. أضف المكان بنفسك أدناه.",
   },
   errors: {
     missingPlace: "اختر مكانًا من خرائط Google أولًا.",
@@ -414,6 +493,9 @@ const ar: ReviewCopy = {
     storageFailed: "تعذّر حفظ مراجعاتك أو تحميلها. قد تكون مساحة التخزين ممتلئة أو غير متاحة. حاول مجددًا.",
     saveFailed: "تعذّر حفظ مراجعتك. حاول مجددًا.",
     loadFailed: "تعذّر تحميل المراجعات. حاول مجددًا.",
+    invalidPlace: "استخدم 100 حرف كحد أقصى لاسم المكان و200 للعنوان.",
+    reviewNotFound: "لم تعد هذه المراجعة محفوظة على هذا الجهاز.",
+    deleteFailed: "تعذّر حذف المراجعة. حاول مجددًا.",
   },
 }
 
@@ -441,6 +523,20 @@ const tr: ReviewCopy = {
   overall: "Genel",
   allergyAccommodation: "Alerji desteği",
   notAssessed: "Değerlendirilmedi",
+  editReview: "Düzenle",
+  deleteReview: "Sil",
+  editHeading: "Yorumunuzu düzenleyin",
+  saveChanges: "Değişiklikleri kaydet",
+  cancel: "Vazgeç",
+  deleteTitle: "Bu yorum silinsin mi?",
+  deleteBody: "Yorum ve fotoğrafları bu cihazdan kaldırılacak. Bu işlem geri alınamaz.",
+  confirmDelete: "Yorumu sil",
+  editedOn: (date) => `Düzenlendi: ${date}`,
+  manualToggle: "Bulamadınız mı? Kendiniz ekleyin",
+  manualHeading: "Mekânı kendiniz ekleyin",
+  placeName: "Mekân adı",
+  placeAddress: "Adres veya semt (isteğe bağlı)",
+  usePlace: "Bu mekânı kullan",
   tagsListLabel: "Yorum etiketleri",
   formHeading: "Ziyaretinizi değerlendirin",
   formIntro: "Fark yaratan ayrıntılar.",
@@ -480,7 +576,7 @@ const tr: ReviewCopy = {
     authFailed: "Google Haritalar kullanılamıyor. Lütfen daha sonra tekrar deneyin.",
     unavailableLabel: "Mekân arama kullanılamıyor",
     unavailableHeading: "Bir sonraki güzel keşfiniz burada başlar",
-    unavailableBody: "Google Haritalar araması henüz bağlı değil. Bağlandığında mevcut bir mekânı seçip deneyiminizi paylaşabilirsiniz.",
+    unavailableBody: "Google Haritalar araması henüz bağlı değil. Mekânı aşağıdan kendiniz ekleyin.",
   },
   errors: {
     missingPlace: "Önce Google Haritalar’dan bir mekân seçin.",
@@ -501,6 +597,9 @@ const tr: ReviewCopy = {
     storageFailed: "Yorumlarınız kaydedilemedi veya yüklenemedi. Depolama dolu ya da kullanılamıyor olabilir. Tekrar deneyin.",
     saveFailed: "Yorumunuz kaydedilemedi. Tekrar deneyin.",
     loadFailed: "Yorumlar yüklenemedi. Tekrar deneyin.",
+    invalidPlace: "Mekân adı için en fazla 100, adres için en fazla 200 karakter kullanın.",
+    reviewNotFound: "Bu yorum artık bu cihazda kayıtlı değil.",
+    deleteFailed: "Yorum silinemedi. Tekrar deneyin.",
   },
 }
 

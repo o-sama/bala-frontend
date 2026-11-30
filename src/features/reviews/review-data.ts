@@ -3,6 +3,8 @@ export const MAX_PHOTO_BYTES = 5 * 1024 * 1024
 export const MAX_REVIEW_LENGTH = 2000
 export const MAX_TAGS = 8
 export const MAX_TAG_LENGTH = 30
+export const MAX_PLACE_NAME_LENGTH = 100
+export const MAX_PLACE_ADDRESS_LENGTH = 200
 export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"]
 export const RATINGS = [1, 2, 3, 4, 5] as const
 
@@ -11,8 +13,16 @@ export interface ReviewPhoto {
   blob: Blob
 }
 
+/** A place the visitor typed in themselves (no Google lookup). User-authored, so it may be stored. */
+export interface ManualPlace {
+  name: string
+  address: string
+}
+
 export interface ReviewDraft {
+  /** Google place ID, or "" when the review is for a manual place. */
   placeId: string
+  manualPlace?: ManualPlace
   overallRating: number
   allergyRating: number | null
   text: string
@@ -24,6 +34,7 @@ export interface PlaceReview extends ReviewDraft {
   id: string
   profileId: string
   createdAt: string
+  updatedAt?: string
 }
 
 // Google details stay in memory; only the exempt place ID is stored with reviews.
@@ -31,6 +42,7 @@ export interface SelectedPlace {
   id: string
   name: string
   address: string
+  source: "google" | "manual"
 }
 
 export function normalizeTags(tags: string[]) {
@@ -43,7 +55,7 @@ export type ReviewErrorCode =
   | "missingPlace" | "invalidOverallRating" | "invalidAllergyRating" | "missingText" | "textTooLong"
   | "invalidTags" | "tooManyPhotos" | "invalidPhotoType" | "emptyPhoto" | "photoTooLarge" | "invalidPhotos"
   | "photoUnreadable" | "missingProfile" | "storageUnavailable" | "storageBlocked" | "storageFailed"
-  | "saveFailed" | "loadFailed"
+  | "saveFailed" | "loadFailed" | "invalidPlace" | "reviewNotFound" | "deleteFailed"
 
 /** Carries a translatable code; UI resolves it through reviewCopy so no English leaks into other languages. */
 export class ReviewError extends Error {
@@ -66,7 +78,11 @@ function isRating(value: number) {
 }
 
 export function validateReview(draft: ReviewDraft): ReviewErrorCode | null {
-  if (!draft.placeId.trim()) return "missingPlace"
+  const manualName = draft.manualPlace?.name.trim() ?? ""
+  if (!draft.placeId.trim() && !manualName) return "missingPlace"
+  if (draft.manualPlace && (manualName.length > MAX_PLACE_NAME_LENGTH || draft.manualPlace.address.trim().length > MAX_PLACE_ADDRESS_LENGTH)) {
+    return "invalidPlace"
+  }
   if (!isRating(draft.overallRating)) return "invalidOverallRating"
   if (draft.allergyRating !== null && !isRating(draft.allergyRating)) return "invalidAllergyRating"
   if (!draft.text.trim()) return "missingText"

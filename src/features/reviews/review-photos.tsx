@@ -58,8 +58,8 @@ export function ReviewPhotos({ photos, onChange, onBusyChange, copy }: ReviewPho
   }
   return (
     <div className="space-y-3">
-      <div><label htmlFor="review-photos" className="text-sm font-bold">{copy.photosLabel} <span className="font-normal text-muted-foreground">{copy.optional}</span></label><p id="photo-help" className="mt-1 text-xs text-muted-foreground">{copy.photoHelp}</p></div>
-      <label className={`focus-within:ring-2 focus-within:ring-ring flex min-h-24 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-primary/30 bg-warm-white p-4 text-sm font-bold ${busy ? "opacity-50" : ""}`}>
+      <div><label htmlFor="review-photos" className="text-sm font-semibold">{copy.photosLabel} <span className="font-normal text-muted-foreground">{copy.optional}</span></label><p id="photo-help" className="mt-1 text-xs text-muted-foreground">{copy.photoHelp}</p></div>
+      <label className={`focus-within:ring-2 focus-within:ring-ring flex min-h-24 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-muted/50 p-4 text-sm font-semibold text-primary transition-colors hover:bg-muted ${busy ? "opacity-50" : ""}`}>
         <ImagePlus className="size-5" aria-hidden="true" />{busy ? copy.readingPhotos : copy.addPhotos}
         <input id="review-photos" className="sr-only" type="file" accept={PHOTO_TYPES.join(",")} multiple disabled={busy || photos.length >= MAX_PHOTOS} aria-describedby="photo-help" onChange={(event) => {
           const files = Array.from(event.target.files ?? [])

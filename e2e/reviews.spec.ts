@@ -139,3 +139,38 @@ test("a narrow review form has no horizontal overflow", async ({ page }) => {
   await page.getByRole("button", { name: "Add tag", exact: true }).click()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
+
+test("reviews a manually added place, then edits and deletes it across reloads", async ({ page }) => {
+  // No Google mock: the build has no Maps key, so visitors add the place themselves.
+  await page.goto("/#/p/alex-demo/places")
+  await page.getByLabel("Place name").fill("Corner Bakery")
+  await page.getByLabel(/Address or area/).fill("Queen St W")
+  await page.getByRole("button", { name: "Use this place" }).click()
+  await expect(page.locator("section[aria-labelledby='review-heading']").getByText("Corner Bakery", { exact: true })).toBeVisible()
+  await page.getByRole("group", { name: /Overall rating/ }).getByRole("radio", { name: "3 stars" }).check()
+  await page.getByLabel(/Written review/).fill("They kept a separate tray for my order.")
+  await page.getByRole("button", { name: "Save review", exact: true }).click()
+
+  await expect(page).toHaveURL(/reviews$/)
+  await page.reload()
+  const card = page.getByRole("article")
+  await expect(card.getByRole("heading", { name: "Corner Bakery" })).toBeVisible()
+  await expect(card.getByText("Queen St W")).toBeVisible()
+  await expect(card.getByRole("link", { name: "View on Google Maps" })).toHaveCount(0)
+
+  await card.getByRole("button", { name: "Edit" }).click()
+  await page.getByLabel(/Written review/).fill("Still careful on a second visit.")
+  await page.getByRole("button", { name: "Save changes" }).click()
+  // Wait for the saved card before reloading, or the reload can race the IndexedDB write.
+  await expect(page.getByRole("article").getByText("Still careful on a second visit.")).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole("article").getByText("Still careful on a second visit.")).toBeVisible()
+  await expect(page.getByRole("article").getByText(/Edited/)).toBeVisible()
+
+  await page.getByRole("article").getByRole("button", { name: "Delete" }).click()
+  await page.getByRole("alertdialog", { name: "Delete this review?" }).getByRole("button", { name: "Delete review" }).click()
+  // The open dialog hides the page from role queries, so wait for the empty state, not just "no articles".
+  await expect(page.getByRole("heading", { name: "Every place has a story" })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole("heading", { name: "Every place has a story" })).toBeVisible()
+})

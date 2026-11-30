@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest"
 import { ReviewError } from "./review-data"
 import { ReviewForm } from "./review-form"
 
-const place = { id: "google-id", name: "Jacobs & Co.", address: "Toronto" }
+const place = { id: "google-id", name: "Jacobs & Co.", address: "Toronto", source: "google" as const }
 
 describe("ReviewForm", () => {
   it("requires a selected place before saving", async () => {

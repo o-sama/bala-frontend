@@ -155,11 +155,6 @@ body {
 }
 
 button,
-input {
-  font: inherit;
-}
-
-button,
 [role="button"],
 label[for] {
   -webkit-tap-highlight-color: transparent;
@@ -394,22 +389,17 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   font-size: 1rem;
 }
 
+/* Star rating hover preview: hovering a star fills it and every star before it. */
+@media (hover: hover) {
+  .star-row:has(label:hover) label svg { fill: none; color: color-mix(in oklab, var(--muted-foreground), transparent 40%); }
+  .star-row label:hover svg,
+  .star-row label:has(~ label:hover) svg { fill: var(--primary); color: var(--primary); }
+}
+
 .review-input::placeholder { color: var(--muted-foreground); opacity: .85; }
 .review-layout { display: grid; gap: 1.5rem; align-items: start; }
 .review-layout > * { min-width: 0; }
-.place-map { height: 340px; border-radius: 1rem; overflow: hidden; background: var(--muted); }
-.map-placeholder {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 1rem;
-  min-height: 260px;
-  padding: 2rem 1.25rem;
-  border: 1px solid var(--border);
-  border-radius: 1rem;
-  background: var(--warm-white);
-  text-align: center;
-}
+.place-map { height: 260px; border-radius: .75rem; overflow: hidden; background: var(--muted); }
 
 @variant wide {
   .review-layout { grid-template-columns: minmax(0, 1fr) minmax(240px, .55fr); }
@@ -431,5 +421,5 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   }
   .nav-item { flex: 1; flex-direction: column; gap: .1rem; min-height: 3.25rem; padding: .35rem .25rem; border-radius: 1rem; font-size: .75rem; }
   .profile-staff-action { bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)); }
-  .place-map { height: 260px; }
+  .place-map { height: 200px; }
 }

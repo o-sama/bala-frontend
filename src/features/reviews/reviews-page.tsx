@@ -1,78 +1,16 @@
 import { useEffect, useState } from "react"
-import { ArrowUpRight, MapPin, NotebookPen, Plus, ShieldCheck, Star } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { buttonVariants } from "@/components/ui/button-variants"
+import { MapPin, NotebookPen, Plus } from "lucide-react"
+
 import { buildRouteHash } from "@/app/use-hash-route"
-import { translations, type SupportedLanguage } from "@/features/profile/translations"
-import { fetchPlaceDetails, googleMapsLink, hasMapsConfiguration } from "./google-maps"
-import { reviewCopy, type ReviewCopy } from "./review-copy"
-import { toReviewErrorCode, type PlaceReview, type ReviewErrorCode, type SelectedPlace } from "./review-data"
-import { PhotoPreview } from "./review-photos"
-import { reviewRepository } from "./review-repository"
 import { IconTile } from "@/components/bala/icon-tile"
 import { Notice } from "@/components/bala/notice"
-
-interface ReviewCardProps {
-  review: PlaceReview
-  copy: ReviewCopy
-  locale: string
-}
-
-function ReviewCard({ review, copy, locale }: ReviewCardProps) {
-  const [place, setPlace] = useState<SelectedPlace | null>(null)
-  const [detailsFailed, setDetailsFailed] = useState(false)
-  const reviewedDate = new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(review.createdAt))
-
-  useEffect(() => {
-    if (!hasMapsConfiguration()) return
-    let cancelled = false
-    fetchPlaceDetails(review.placeId).then((details) => {
-      if (!cancelled) setPlace(details)
-    }).catch((cause: unknown) => {
-      console.warn("Bala could not load place details.", cause)
-      if (!cancelled) setDetailsFailed(true)
-    })
-    return () => { cancelled = true }
-  }, [review.placeId])
-
-  return (
-    <article className="space-y-4 rounded-2xl border border-border bg-card p-5 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-border bg-warm-white p-4">
-        <div>
-          <h2 className="text-xl font-bold">{place?.name || copy.savedPlace}</h2>
-          {place && <p className="mt-1 text-sm text-muted-foreground">{place.address}</p>}
-          {place && <p translate="no" className="mt-2 whitespace-nowrap text-xs font-normal text-[#5e5e5e] dark:text-white/80">Google Maps</p>}
-        </div>
-        <a href={googleMapsLink(review.placeId)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg py-2 text-xs font-bold underline underline-offset-4">
-          {copy.viewOnMaps}<ArrowUpRight aria-hidden="true" className="size-4 rtl:-scale-x-100" />
-        </a>
-      </div>
-      {detailsFailed && <p className="text-xs text-muted-foreground">{copy.placeDetailsUnavailable}</p>}
-      <p className="text-xs text-muted-foreground">{copy.reviewedOn(reviewedDate)}</p>
-      <dl className="flex flex-wrap gap-3 text-sm">
-        <div className="rounded-xl bg-muted px-3 py-2">
-          <dt className="flex items-center gap-1 text-xs text-muted-foreground"><Star aria-hidden="true" className="size-3" />{copy.overall}</dt>
-          <dd className="mt-1 font-bold"><bdi>{review.overallRating}/5</bdi></dd>
-        </div>
-        <div className="rounded-xl bg-selected px-3 py-2">
-          <dt className="flex items-center gap-1 text-xs text-muted-foreground"><ShieldCheck aria-hidden="true" className="size-3" />{copy.allergyAccommodation}</dt>
-          <dd className="mt-1 font-bold">{review.allergyRating === null ? copy.notAssessed : <bdi>{review.allergyRating}/5</bdi>}</dd>
-        </div>
-      </dl>
-      <p className="whitespace-pre-wrap break-words text-sm leading-relaxed" dir="auto">{review.text}</p>
-      {review.photos.length > 0 && (
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-          {review.photos.map((photo, index) => <PhotoPreview key={photo.id} photo={photo} alt={copy.photoAlt(index + 1)} />)}
-        </div>
-      )}
-      {review.tags.length > 0 && (
-        <ul aria-label={copy.tagsListLabel} className="flex flex-wrap gap-2">
-          {review.tags.map((tag) => <li key={tag.toLowerCase()} dir="auto" className="max-w-full break-words rounded-full bg-muted px-3 py-1.5 text-xs font-semibold">{tag}</li>)}
-        </ul>
-      )}
-    </article>
-  )
-}
+import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button-variants"
+import { translations, type SupportedLanguage } from "@/features/profile/translations"
+import { ReviewCard } from "./review-card"
+import { reviewCopy } from "./review-copy"
+import { toReviewErrorCode, type PlaceReview, type ReviewErrorCode } from "./review-data"
+import { reviewRepository } from "./review-repository"
 
 interface ReviewsPageProps {
   profileId: string
@@ -86,6 +24,7 @@ export function ReviewsPage({ profileId, language }: ReviewsPageProps) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<ReviewErrorCode | null>(null)
   const [attempt, setAttempt] = useState(0)
+  const [editingId, setEditingId] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -113,9 +52,9 @@ export function ReviewsPage({ profileId, language }: ReviewsPageProps) {
         </div>
         <a href={buildRouteHash("places", profileId)} className={buttonVariants()}><Plus aria-hidden="true" className="size-4" />{copy.writeReview}</a>
       </div>
-      <p className="flex items-start gap-2 rounded-2xl bg-warm-white p-4 text-xs leading-relaxed text-muted-foreground">
-        <NotebookPen aria-hidden="true" className="size-4 shrink-0" />{copy.localOnlyNotice}
-      </p>
+      <Notice role="note" emphasis="soft" icon={<NotebookPen aria-hidden="true" />} className="text-xs leading-relaxed">
+        {copy.localOnlyNotice}
+      </Notice>
       {loading && <Notice>{copy.loadingReviews}</Notice>}
       {error && (
         <Notice tone="danger" emphasis="soft" className="[&>div]:space-y-3">
@@ -124,14 +63,35 @@ export function ReviewsPage({ profileId, language }: ReviewsPageProps) {
         </Notice>
       )}
       {!loading && !error && reviews.length === 0 && (
-        <div className="grid justify-items-center gap-4 rounded-2xl border border-dashed border-border bg-warm-white px-5 py-16 text-center">
+        <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed border-border bg-card px-5 py-14 text-center">
           <IconTile tone="selected" size="lg"><MapPin /></IconTile>
-          <h2 className="text-xl font-bold">{copy.emptyHeading}</h2>
+          <h2 className="text-lg font-bold">{copy.emptyHeading}</h2>
           <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">{copy.emptyBody}</p>
-          <a href={buildRouteHash("places", profileId)} className={buttonVariants()}>{copy.reviewFirstPlace}</a>
+          <a href={buildRouteHash("places", profileId)} className={buttonVariants({ className: "mt-2" })}>{copy.reviewFirstPlace}</a>
         </div>
       )}
-      {!error && <div className="space-y-4">{reviews.map((review) => <ReviewCard key={review.id} review={review} copy={copy} locale={locale} />)}</div>}
+      {!error && (
+        <div className="grid items-start gap-4 wide:grid-cols-2">
+          {reviews.map((review) => (
+            <ReviewCard
+              key={review.id}
+              review={review}
+              language={language}
+              locale={locale}
+              editing={editingId === review.id}
+              onEditingChange={(editing) => setEditingId(editing ? review.id : null)}
+              onUpdate={async (draft) => {
+                const updated = await reviewRepository.update(profileId, review.id, draft)
+                setReviews((current) => current.map((item) => (item.id === updated.id ? updated : item)))
+              }}
+              onDelete={async () => {
+                await reviewRepository.remove(profileId, review.id)
+                setReviews((current) => current.filter((item) => item.id !== review.id))
+              }}
+            />
+          ))}
+        </div>
+      )}
     </main>
   )
 }
