@@ -30,6 +30,8 @@ export interface PublicProfile {
   medicineAllergyDetails?: Partial<Record<MedicineAllergyId, MedicineAllergyDetails>>
   dietaryConditionIds: DietaryConditionId[]
   emergencyInfo?: EmergencyInfo
+  /** Opt-in. "age" carries only the age so the date of birth is never exposed when not chosen. */
+  birth?: { display: "age"; age: number } | { display: "date"; date: string }
 }
 
 export interface EmergencyInfo {
