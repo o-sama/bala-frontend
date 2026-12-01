@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react"
+import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it } from "vitest"
 
@@ -109,19 +109,60 @@ describe("section editors", () => {
     expect(window.location.hash).toBe(`#/me/people/${sam.id}/emergency`)
   })
 
-  it("saves a medicine allergy with its reaction and notes", async () => {
+  it("selects a whole class, locking its drugs, and saves the class reaction", async () => {
     const user = userEvent.setup()
     openEditor("medicines")
-    await user.click(await screen.findByRole("checkbox", { name: "Penicillins" }))
-    await user.type(screen.getByLabelText("Reaction (optional)"), "Hives")
-    await user.type(screen.getByLabelText("Notes (optional)"), "Childhood")
+    await user.click(await screen.findByRole("button", { name: /^Penicillins/ }))
+    await user.click(screen.getByRole("checkbox", { name: "Penicillins — whole class" }))
+    const amoxicillin = screen.getByRole("checkbox", { name: "Amoxicillin" })
+    expect(amoxicillin).toHaveAttribute("aria-checked", "true")
+    expect(amoxicillin).toHaveAttribute("aria-disabled", "true")
+    await user.type(within(screen.getByRole("group", { name: "Penicillins — whole class" })).getByLabelText("Reaction (optional)"), "Hives")
     await user.click(screen.getByRole("button", { name: "Save" }))
-    const person = await saved()
-    expect(person.profile.medicineAllergies.classIds).toEqual(["penicillins"])
-    expect(person.profile.medicineAllergies.details.penicillins).toEqual({
-      reaction: { original: "en", values: { en: "Hives" } },
-      notes: { original: "en", values: { en: "Childhood" } },
-    })
+    const { medicineAllergies } = (await saved()).profile
+    expect(medicineAllergies.classIds).toEqual(["penicillins"])
+    expect(medicineAllergies.drugIds).toEqual([])
+    expect(medicineAllergies.details.penicillins?.reaction).toEqual({ original: "en", values: { en: "Hives" } })
+  })
+
+  it("saves a specific drug and a custom medicine, refusing catalogue duplicates", async () => {
+    const user = userEvent.setup()
+    openEditor("medicines")
+    await user.click(await screen.findByRole("button", { name: /^NSAIDs/ }))
+    await user.click(screen.getByRole("checkbox", { name: "Ibuprofen" }))
+    await user.type(screen.getByLabelText("Medicine name"), "IBUPROFEN")
+    await user.click(screen.getByRole("button", { name: "Add medicine" }))
+    expect(screen.getByText("This medicine is already on the list.")).toBeInTheDocument()
+    await user.clear(screen.getByLabelText("Medicine name"))
+    await user.type(screen.getByLabelText("Medicine name"), "Metamizole")
+    await user.click(screen.getByRole("button", { name: "Add medicine" }))
+    await user.click(screen.getByRole("button", { name: "Save" }))
+    const { medicineAllergies } = (await saved()).profile
+    expect(medicineAllergies.drugIds).toEqual(["ibuprofen"])
+    expect(medicineAllergies.custom).toEqual([{ id: expect.any(String), name: { original: "en", values: { en: "Metamizole" } } }])
+  })
+
+  it("drops a class's reaction when the class is unselected", async () => {
+    const user = userEvent.setup()
+    openEditor("medicines")
+    await user.click(await screen.findByRole("button", { name: /^Opioids/ }))
+    await user.click(screen.getByRole("checkbox", { name: "Opioids — whole class" }))
+    await user.type(within(screen.getByRole("group", { name: "Opioids — whole class" })).getByLabelText("Reaction (optional)"), "Nausea")
+    await user.click(screen.getByRole("checkbox", { name: "Opioids — whole class" }))
+    await user.click(screen.getByRole("button", { name: "Save" }))
+    const { medicineAllergies } = (await saved()).profile
+    expect(medicineAllergies.classIds).toEqual([])
+    expect(medicineAllergies.details).toEqual({})
+  })
+
+  it("finds drugs by name", async () => {
+    const user = userEvent.setup()
+    openEditor("medicines")
+    await user.type(await screen.findByRole("searchbox", { name: "Search medicines" }), "amox")
+    expect(screen.getByRole("checkbox", { name: "Amoxicillin" })).toBeInTheDocument()
+    expect(screen.getByRole("checkbox", { name: "Amoxicillin-clavulanate" })).toBeInTheDocument()
+    expect(screen.queryByRole("checkbox", { name: "Ampicillin" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /^NSAIDs/ })).not.toBeInTheDocument()
   })
 
   it("counts saving 'none' as completing a section", async () => {

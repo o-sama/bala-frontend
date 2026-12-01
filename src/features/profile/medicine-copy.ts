@@ -7,7 +7,7 @@ export interface MedicineCopy {
   drugs: Record<MedicineId, string>
   wholeClass: (className: string) => string
   includes: (names: string) => string
-  editor: { wholeClass: string; otherMedicines: string; customLabel: string; addCustom: string; remove: (name: string) => string; customExists: string; customLength: string; search: string; noMatches: string }
+  editor: { otherMedicines: string; customLabel: string; addCustom: string; remove: (name: string) => string; customExists: string; customLength: string; search: string; noMatches: string }
 }
 
 const en: MedicineCopy = {
@@ -72,7 +72,6 @@ const en: MedicineCopy = {
   wholeClass: (className) => `${className} — whole class`,
   includes: (names) => `Includes ${names}`,
   editor: {
-    wholeClass: "Whole class",
     otherMedicines: "Other medicines",
     customLabel: "Medicine name",
     addCustom: "Add medicine",
@@ -146,7 +145,6 @@ const fr: MedicineCopy = {
   wholeClass: (className) => `${className} — toute la classe`,
   includes: (names) => `Comprend ${names}`,
   editor: {
-    wholeClass: "Toute la classe",
     otherMedicines: "Autres médicaments",
     customLabel: "Nom du médicament",
     addCustom: "Ajouter le médicament",
@@ -220,7 +218,6 @@ const es: MedicineCopy = {
   wholeClass: (className) => `${className} — toda la clase`,
   includes: (names) => `Incluye ${names}`,
   editor: {
-    wholeClass: "Toda la clase",
     otherMedicines: "Otros medicamentos",
     customLabel: "Nombre del medicamento",
     addCustom: "Añadir medicamento",
@@ -294,7 +291,6 @@ const ar: MedicineCopy = {
   wholeClass: (className) => `${className} — الفئة كاملة`,
   includes: (names) => `تشمل: ${names}`,
   editor: {
-    wholeClass: "الفئة كاملة",
     otherMedicines: "أدوية أخرى",
     customLabel: "اسم الدواء",
     addCustom: "إضافة الدواء",
@@ -368,7 +364,6 @@ const tr: MedicineCopy = {
   wholeClass: (className) => `${className} — tüm sınıf`,
   includes: (names) => `Kapsadıkları: ${names}`,
   editor: {
-    wholeClass: "Tüm sınıf",
     otherMedicines: "Diğer ilaçlar",
     customLabel: "İlaç adı",
     addCustom: "İlaç ekle",
