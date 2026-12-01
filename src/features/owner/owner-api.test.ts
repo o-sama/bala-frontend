@@ -71,6 +71,21 @@ describe("saving sections", () => {
     await expectError(api.updateSection(sam.id, "medicines", { medicineAllergies: { classIds: [], drugIds: [], custom: [{ id: "c1", name: blank }], details: {} } }, saved.version), "invalid")
   })
 
+  it("rejects medicine ids the catalogue does not know", async () => {
+    const sam = await api.createPerson({ fullName: "Sam Morgan", relationship: "cared-for" })
+    await expectError(api.updateSection(sam.id, "medicines", { medicineAllergies: { classIds: ["retired" as never], drugIds: [], custom: [], details: {} } }, sam.version), "invalid")
+  })
+
+  it("loads a person stored before medicine classes with no medicines instead of failing", async () => {
+    const store = memoryStore()
+    const local = createLocalOwnerApi(store, () => accountId, () => new Date(2026, 10, 30))
+    const sam = await local.createPerson({ fullName: "Sam Morgan", relationship: "cared-for" })
+    const stored = await store.get<{ profile: Record<string, unknown> }>(`person:${sam.id}`)
+    const oldProfile = Object.fromEntries(Object.entries(stored!.profile).filter(([key]) => key !== "medicineAllergies"))
+    await store.put(`person:${sam.id}`, { ...stored, profile: { ...oldProfile, medicineAllergyIds: ["penicillin"] } })
+    expect((await local.getPerson(sam.id)).profile.medicineAllergies).toEqual({ classIds: [], drugIds: [], custom: [], details: {} })
+  })
+
   it("clears the date of birth when the details patch sends null", async () => {
     const sam = await api.createPerson({ fullName: "Sam Morgan", relationship: "cared-for" })
     const withDate = await api.updateSection(sam.id, "details", { dateOfBirth: "2018-06-15" }, sam.version)

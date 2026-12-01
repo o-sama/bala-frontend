@@ -1,4 +1,5 @@
-import { normalizeSelection } from "@/features/profile/medicine-selection"
+import { isMedicineClassId, isMedicineId } from "@/features/profile/medicine-catalogue"
+import { emptyMedicineSelection, normalizeSelection } from "@/features/profile/medicine-selection"
 import type { PublicProfile } from "@/features/profile/profile-data"
 import { can, type Action } from "./permissions"
 import { defaultVisibility, emptyProfileContent } from "./person-defaults"
@@ -95,7 +96,9 @@ export function createLocalOwnerApi(store: OwnerStore, getAccountId: () => strin
   }
 
   function withRole({ selfAccountId, ...person }: StoredPerson, role: Role): Person {
-    return { ...person, myRole: role, isSelf: selfAccountId !== undefined && selfAccountId === getAccountId() }
+    // Profiles stored before medicine classes existed load with no medicines rather than failing.
+    const profile = { ...person.profile, medicineAllergies: person.profile.medicineAllergies ?? emptyMedicineSelection() }
+    return { ...person, profile, myRole: role, isSelf: selfAccountId !== undefined && selfAccountId === getAccountId() }
   }
 
   function localToday(): string {
@@ -138,6 +141,7 @@ export function createLocalOwnerApi(store: OwnerStore, getAccountId: () => strin
 
   /** Mirrors server validation: custom names are 1–80 characters in their original language; selection is normalized. */
   function validMedicines(selection: OwnerProfileContent["medicineAllergies"]) {
+    if (!selection.classIds.every(isMedicineClassId) || !selection.drugIds.every(isMedicineId)) throw new OwnerApiError("invalid")
     for (const entry of selection.custom) {
       const name = entry.name.values[entry.name.original]?.trim() ?? ""
       if (name.length < 1 || name.length > maxCustomMedicineLength) throw new OwnerApiError("invalid")

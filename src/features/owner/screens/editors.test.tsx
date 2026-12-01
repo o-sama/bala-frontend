@@ -142,6 +142,19 @@ describe("section editors", () => {
     expect(medicineAllergies.custom).toEqual([{ id: expect.any(String), name: { original: "en", values: { en: "Metamizole" } } }])
   })
 
+  it("carries a drug's recorded reaction over to its class when the whole class is selected", async () => {
+    const user = userEvent.setup()
+    openEditor("medicines")
+    await user.click(await screen.findByRole("button", { name: /^Penicillins/ }))
+    await user.click(screen.getByRole("checkbox", { name: "Amoxicillin" }))
+    await user.type(within(screen.getByRole("group", { name: "Amoxicillin" })).getByLabelText("Reaction (optional)"), "Anaphylaxis")
+    await user.click(screen.getByRole("checkbox", { name: "Penicillins — whole class" }))
+    expect(within(screen.getByRole("group", { name: "Penicillins — whole class" })).getByLabelText("Reaction (optional)")).toHaveValue("Anaphylaxis")
+    await user.click(screen.getByRole("button", { name: "Save" }))
+    const { medicineAllergies } = (await saved()).profile
+    expect(medicineAllergies.details.penicillins?.reaction).toEqual({ original: "en", values: { en: "Anaphylaxis" } })
+  })
+
   it("drops a class's reaction when the class is unselected", async () => {
     const user = userEvent.setup()
     openEditor("medicines")

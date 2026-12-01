@@ -1,4 +1,4 @@
-import { classOf, medicineClasses, type MedicineClassId, type MedicineId } from "./medicine-catalogue"
+import { classOf, isMedicineClassId, isMedicineId, medicineClasses, type MedicineClassId, type MedicineId } from "./medicine-catalogue"
 
 /** One shape for medicine allergies; `T` is owner text (LocalizedText) or public text (LocalizedProfileText). */
 export interface MedicineSelection<T> {
@@ -23,10 +23,13 @@ export function emptyMedicineSelection<T>(): MedicineSelection<T> {
 const classOrder = new Map(medicineClasses.map((entry, index) => [entry.id, index]))
 const drugOrder = new Map(medicineClasses.flatMap((entry) => entry.memberIds).map((drug, index) => [drug, index]))
 
-/** Dedupes, lets whole classes absorb their drugs, and keeps details only for selected entries. */
+/**
+ * Dedupes, drops ids the catalogue doesn't know (version skew must never break a scan page),
+ * lets whole classes absorb their drugs, and keeps details only for selected entries.
+ */
 export function normalizeSelection<T>(selection: MedicineSelection<T>): MedicineSelection<T> {
-  const classIds = [...new Set(selection.classIds)].sort((a, b) => classOrder.get(a)! - classOrder.get(b)!)
-  const drugIds = [...new Set(selection.drugIds)].filter((drug) => !classIds.includes(classOf(drug))).sort((a, b) => drugOrder.get(a)! - drugOrder.get(b)!)
+  const classIds = [...new Set(selection.classIds)].filter(isMedicineClassId).sort((a, b) => classOrder.get(a)! - classOrder.get(b)!)
+  const drugIds = [...new Set(selection.drugIds)].filter(isMedicineId).filter((drug) => !classIds.includes(classOf(drug))).sort((a, b) => drugOrder.get(a)! - drugOrder.get(b)!)
   const selectedKeys = new Set<string>([...classIds, ...drugIds, ...selection.custom.map((entry) => entry.id)])
   const details = Object.fromEntries(Object.entries(selection.details).filter(([key]) => selectedKeys.has(key)))
   return { classIds, drugIds, custom: selection.custom, details }

@@ -50,6 +50,12 @@ describe("medicine selection", () => {
     expect(entries[2]).toMatchObject({ kind: "drug", classId: "macrolides" })
   })
 
+  it("drops ids the catalogue does not know instead of failing", () => {
+    const selection = { classIds: ["retired-class", "opioids"], drugIds: ["retired-drug", "ibuprofen"], custom: [], details: { "retired-drug": { reaction: "x" } } } as never
+    expect(normalizeSelection(selection)).toEqual({ classIds: ["opioids"], drugIds: ["ibuprofen"], custom: [], details: {} })
+    expect(selectionEntries(selection).map((entry: { id: string }) => entry.id)).toEqual(["opioids", "ibuprofen"])
+  })
+
   it("knows when nothing is selected", () => {
     expect(isEmptySelection(emptyMedicineSelection())).toBe(true)
     expect(isEmptySelection({ ...emptyMedicineSelection<string>(), custom: [{ id: "c1", name: "X" }] })).toBe(false)

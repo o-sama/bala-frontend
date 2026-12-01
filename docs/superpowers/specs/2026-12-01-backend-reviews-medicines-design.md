@@ -119,8 +119,11 @@ interface MedicineAllergies {
 - Staff and public views list whole classes as "Penicillins — whole class (includes amoxicillin,
   ampicillin, …)" and specific drugs under their class name; custom medicines appear with the
   original-language marker when untranslated.
-- Migration: the existing `penicillin` id (demo data, stored stand-in profiles) maps to the whole
-  `penicillins` class with its details carried over. The stand-in migrates stored profiles on read.
+- Existing data: the bundled demo profile's `penicillin` allergy is converted in place to the whole
+  `penicillins` class with its details (owner decision: no other real profiles exist). The stand-in
+  does not migrate; a locally stored profile in the old shape loads with no medicines.
+- Selecting a whole class carries any reaction and notes recorded for its drugs onto the class.
+- Unknown class or drug ids are dropped when displayed and rejected (`invalid`) when saved.
 
 ### Copy
 

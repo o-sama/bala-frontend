@@ -3,7 +3,7 @@ import { Plus, X } from "lucide-react"
 
 import { Notice } from "@/components/bala/notice"
 import { Button } from "@/components/ui/button"
-import { medicineClasses } from "@/features/profile/medicine-catalogue"
+import { medicineClasses, type MedicineClassId } from "@/features/profile/medicine-catalogue"
 import { medicineCopy } from "@/features/profile/medicine-copy"
 import { normalizeSelection, selectionEntries, type MedicineEntry } from "@/features/profile/medicine-selection"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
@@ -17,6 +17,23 @@ import { useDraft } from "./use-draft"
 
 const MAX_CUSTOM_NAME = 80
 type MedicineDraft = OwnerProfileContent["medicineAllergies"]
+
+/** Joins owner text per language, so selecting a whole class keeps what was written for its drugs. */
+function mergeText(texts: (LocalizedText | undefined)[]): LocalizedText | undefined {
+  const present = texts.filter((text): text is LocalizedText => Boolean(text && Object.values(text.values).some((value) => value?.trim())))
+  if (present.length === 0) return undefined
+  const languages = [...new Set(present.flatMap((text) => Object.keys(text.values)))] as LocalizedText["original"][]
+  const values = Object.fromEntries(languages.map((code) => [code, present.map((text) => text.values[code]?.trim()).filter(Boolean).join("; ")]))
+  return { original: present[0].original, values }
+}
+
+/** Selecting a whole class: its drugs' reactions and notes move onto the class instead of being dropped. */
+function selectWholeClass(draft: MedicineDraft, classId: MedicineClassId): MedicineDraft {
+  const members = medicineClasses.find((entry) => entry.id === classId)?.memberIds ?? []
+  const sources = [draft.details[classId], ...members.map((drug) => draft.details[drug])]
+  const merged = { reaction: mergeText(sources.map((source) => source?.reaction)), notes: mergeText(sources.map((source) => source?.notes)) }
+  return { ...draft, classIds: [...draft.classIds.filter((entry) => entry !== classId), classId], details: { ...draft.details, [classId]: merged } }
+}
 
 function entryName(entry: MedicineEntry<LocalizedText>, language: SupportedLanguage) {
   const names = medicineCopy[language]
@@ -57,7 +74,7 @@ export function MedicinesEditor({ person, language, canEdit }: EditorProps) {
       onSave={() => save({ medicineAllergies: normalizeSelection(draft) })}>
       <p className="text-sm text-muted-foreground">{translations[language].medicineAllergyExplanation}</p>
       <MedicineClassList language={language} classIds={draft.classIds} drugIds={draft.drugIds}
-        onToggleClass={(classId, on) => setDraft({ ...draft, classIds: toggle(draft.classIds, classId, on) })}
+        onToggleClass={(classId, on) => setDraft(on ? selectWholeClass(draft, classId) : { ...draft, classIds: toggle(draft.classIds, classId, false) })}
         onToggleDrug={(drug, on) => setDraft({ ...draft, drugIds: toggle(draft.drugIds, drug, on) })} />
       <section className="space-y-3" aria-labelledby={`${id}-custom`}>
         <h2 id={`${id}-custom`} className="font-semibold">{names.editor.otherMedicines}</h2>
