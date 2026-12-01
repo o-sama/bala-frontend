@@ -83,8 +83,12 @@ invites          id, email, invited_by → accounts, created_at
 invite_access    invite_id → invites, profile_id → profiles, role
 profile_foods    profile_id → profiles, food_id            (catalogue IDs, e.g. "walnut")
 custom_foods     id, profile_id, name (jsonb: language → text)
-profile_conditions / profile_sensitivities / profile_medicines
-                 profile_id, catalogue id; medicines also: reaction, notes (jsonb translations)
+profile_conditions / profile_sensitivities
+                 profile_id, catalogue id
+profile_medicine_classes  profile_id, class_id      (whole class, e.g. "penicillins")
+profile_medicine_drugs    profile_id, drug_id       (specific drugs from classes not selected whole)
+custom_medicines id, profile_id, name (jsonb: language → text, 1–80 chars)
+medicine_details profile_id, key (class, drug or custom medicine id), reaction, notes (jsonb translations)
 emergency_info   profile_id (pk), carries_epinephrine, epinephrine_location (jsonb),
                  contact_name, contact_phone, care_plan_url, each optional and owner-published
 bands            id (opaque public ID, in the NFC URL), profile_id (nullable), status

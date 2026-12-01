@@ -109,3 +109,29 @@ test("leaving an editor with unsaved changes asks first, including the back butt
   expect(page.url()).toBe(editorUrl)
   await expect(page.getByLabel("First name")).toHaveValue("Al")
 })
+
+test("an owner records a whole medicine class and a custom medicine, and the preview shows both", async ({ page }) => {
+  await startAsMe(page)
+  await page.getByRole("link", { name: /Add Medicine allergies/ }).click()
+  await page.getByRole("button", { name: /^Penicillins/ }).click()
+  await page.getByRole("checkbox", { name: "Penicillins — whole class" }).click()
+  await page.getByLabel("Medicine name").fill("Metamizole")
+  await page.getByRole("button", { name: "Add medicine" }).click()
+  await page.getByRole("button", { name: "Save" }).click()
+  await expect(page.getByText("Penicillins — whole class, Metamizole")).toBeVisible()
+
+  await page.getByRole("link", { name: "Preview" }).click()
+  await page.getByRole("tab", { name: "Medicinal allergies" }).click()
+  await expect(page.getByText("Penicillins — whole class")).toBeVisible()
+  await expect(page.getByText("Metamizole")).toBeVisible()
+})
+
+test("the Arabic medicine staff view fits a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto("/#/p/alex-demo")
+  await page.getByRole("combobox", { name: "Language" }).click()
+  await page.getByRole("option", { name: "العربية" }).click()
+  await page.goto("/#/p/alex-demo/staff/medicine")
+  await expect(page.getByText("البنسلينات — الفئة كاملة")).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+})

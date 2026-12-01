@@ -20,7 +20,7 @@ an ecosystem of related products built around the same owner-managed profile.
 - [x] Custom food entries, including translated names when supplied.
 - [x] Celiac disease highlighted among strict food requirements, separately from food allergies and sensitivities.
 - [x] Optional sensitivities displayed as “avoid if possible”; the current catalogue includes lactose.
-- [x] A separate medicinal-allergies tab shown only when configured. The current medicine catalogue contains penicillin, with optional per-profile reaction and notes.
+- [x] A separate medicinal-allergies tab shown only when configured. The medicine catalogue has 12 drug classes with common member drugs; owners select a whole class or specific drugs, add custom medicines, and record a reaction and notes for each. Drug names and translations are unverified until reviewed by a pharmacist or clinician.
 - [x] Optional emergency information: epinephrine location, emergency contact, and a care-plan link. Personal information within this section is optional.
 - [x] Staff mode follows the selected food/medicine tab. Food staff mode includes a preparation checklist; emergency information has a shortcut.
 - [x] English, French, Spanish, Arabic, and Turkish across the profile, staff mode, Places and My reviews; Arabic RTL; browser-language detection and a manual language selector on every page.
