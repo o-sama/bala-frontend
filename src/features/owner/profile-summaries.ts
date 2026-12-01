@@ -1,3 +1,5 @@
+import { medicineCopy } from "@/features/profile/medicine-copy"
+import { selectionEntries } from "@/features/profile/medicine-selection"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
 import { ownerCopy } from "./owner-copy"
 import type { Person, SectionId } from "./owner-types"
@@ -23,7 +25,12 @@ export function summarize(person: Person, section: SectionId, language: Supporte
     case "sensitivities":
       return list(profile.sensitivityIds.map((id) => catalogue.sensitivities[id]))
     case "medicines":
-      return list(profile.medicineAllergyIds.map((id) => catalogue.medicines[id]))
+      return list(selectionEntries(profile.medicineAllergies).map((entry) => {
+        const names = medicineCopy[language]
+        if (entry.kind === "class") return names.wholeClass(names.classes[entry.id])
+        if (entry.kind === "drug") return names.drugs[entry.id]
+        return entry.name.values[entry.name.original] ?? ""
+      }))
     case "emergency": {
       const info = profile.emergencyInfo
       const filled = [info.carriesEpinephrine, info.contactName, info.contactPhone, info.actionPlanUrl].filter(Boolean).length

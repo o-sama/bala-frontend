@@ -1,3 +1,4 @@
+import { normalizeSelection } from "@/features/profile/medicine-selection"
 import type { LocalizedProfileText, PublicProfile } from "@/features/profile/profile-data"
 import type { LocalizedText, Person } from "./owner-types"
 
@@ -43,9 +44,7 @@ function emergencyOf(person: Person): PublicProfile["emergencyInfo"] {
 /** What a scanner sees: the person's profile with visibility applied. Mirrors GET /v1/bands/{id}/profile. */
 export function toPublicProfile(person: Person, today: Date): PublicProfile {
   const { profile } = person
-  const medicineAllergyDetails = Object.fromEntries(
-    Object.entries(profile.medicineAllergyDetails).map(([id, details]) => [id, { reaction: toLocalized(details?.reaction), notes: toLocalized(details?.notes) }]),
-  )
+  const medicines = normalizeSelection(profile.medicineAllergies)
   return {
     id: person.id,
     firstName: person.firstName,
@@ -54,8 +53,12 @@ export function toPublicProfile(person: Person, today: Date): PublicProfile {
     selectedFoodIds: profile.selectedFoodIds,
     customFoodAllergies: profile.customFoodAllergies.map((allergy) => ({ id: allergy.id, name: toLocalized(allergy.name) ?? {} })),
     sensitivityIds: profile.sensitivityIds,
-    medicineAllergyIds: profile.medicineAllergyIds,
-    medicineAllergyDetails,
+    medicineAllergies: {
+      classIds: medicines.classIds,
+      drugIds: medicines.drugIds,
+      custom: medicines.custom.map((entry) => ({ id: entry.id, name: toLocalized(entry.name) ?? {} })),
+      details: Object.fromEntries(Object.entries(medicines.details).map(([key, details]) => [key, { reaction: toLocalized(details.reaction), notes: toLocalized(details.notes) }])),
+    },
     dietaryConditionIds: profile.dietaryConditionIds,
     emergencyInfo: emergencyOf(person),
     birth: birthOf(person, today),

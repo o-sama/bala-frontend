@@ -1,3 +1,4 @@
+import { emptyMedicineSelection } from "@/features/profile/medicine-selection"
 import { checklistSections, type OwnerProfileContent, type Person, type Relationship, type Visibility } from "./owner-types"
 
 /**
@@ -22,8 +23,7 @@ export function emptyProfileContent(): OwnerProfileContent {
     customFoodAllergies: [],
     dietaryConditionIds: [],
     sensitivityIds: [],
-    medicineAllergyIds: [],
-    medicineAllergyDetails: {},
+    medicineAllergies: emptyMedicineSelection(),
     emergencyInfo: { carriesEpinephrine: false },
   }
 }

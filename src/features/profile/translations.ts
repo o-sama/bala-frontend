@@ -4,7 +4,6 @@ import type {
   AllergenFamilyId,
   DietaryConditionId,
   FoodId,
-  MedicineAllergyId,
   SensitivityId,
 } from "@/features/profile/profile-data"
 
@@ -52,9 +51,6 @@ interface Copy {
   medicineAllergiesStaffHeading: string
   medicineAllergyExplanation: string
   medicineEmergencyInstruction: string
-  drugFamily: string
-  alsoKnownAs: string
-  medicineDetails: Record<MedicineAllergyId, { drugFamily: string; alternateNames: string }>
   communicationTools: string
   readAloud: string
   stopReading: string
@@ -77,7 +73,6 @@ interface Copy {
   families: Record<AllergenFamilyId, string>
   foods: Record<FoodId, string>
   sensitivities: Record<SensitivityId, string>
-  medicines: Record<MedicineAllergyId, string>
   dietaryConditions: Record<DietaryConditionId, string>
 }
 
@@ -120,9 +115,6 @@ export const translations: Record<SupportedLanguage, Copy> = {
     medicineAllergiesStaffHeading: "Medicinal allergy — do not administer",
     medicineAllergyExplanation: "These medicine allergies are separate from food allergies.",
     medicineEmergencyInstruction: "Tell medical personnel in an emergency.",
-    drugFamily: "Drug family",
-    alsoKnownAs: "Also recorded as",
-    medicineDetails: { penicillin: { drugFamily: "Penicillin antibiotics", alternateNames: "Penicillin G, penicillin V" } },
     communicationTools: "Communication tools",
     readAloud: "Read aloud",
     stopReading: "Stop reading",
@@ -162,7 +154,6 @@ export const translations: Record<SupportedLanguage, Copy> = {
       soy: "Soy",
     },
     sensitivities: { lactose: "Lactose" },
-    medicines: { penicillin: "Penicillin" },
     dietaryConditions: { celiac: "Celiac disease" },
   },
   fr: {
@@ -203,9 +194,6 @@ export const translations: Record<SupportedLanguage, Copy> = {
     medicineAllergiesStaffHeading: "Allergie médicamenteuse — ne pas administrer",
     medicineAllergyExplanation: "Ces allergies médicamenteuses sont distinctes des allergies alimentaires.",
     medicineEmergencyInstruction: "À signaler au personnel médical en cas d’urgence.",
-    drugFamily: "Famille de médicaments",
-    alsoKnownAs: "Aussi indiqué comme",
-    medicineDetails: { penicillin: { drugFamily: "Antibiotiques pénicillines", alternateNames: "Pénicilline G, pénicilline V" } },
     communicationTools: "Outils de communication",
     readAloud: "Lire à voix haute",
     stopReading: "Arrêter la lecture",
@@ -245,7 +233,6 @@ export const translations: Record<SupportedLanguage, Copy> = {
       soy: "Soja",
     },
     sensitivities: { lactose: "Lactose" },
-    medicines: { penicillin: "Pénicilline" },
     dietaryConditions: { celiac: "Maladie cœliaque" },
   },
   es: {
@@ -286,9 +273,6 @@ export const translations: Record<SupportedLanguage, Copy> = {
     medicineAllergiesStaffHeading: "Alergia a medicamentos — no administrar",
     medicineAllergyExplanation: "Estas alergias a medicamentos son distintas de las alergias alimentarias.",
     medicineEmergencyInstruction: "Informe al personal médico en caso de emergencia.",
-    drugFamily: "Familia del medicamento",
-    alsoKnownAs: "También registrado como",
-    medicineDetails: { penicillin: { drugFamily: "Antibióticos de penicilina", alternateNames: "Penicilina G, penicilina V" } },
     communicationTools: "Herramientas de comunicación",
     readAloud: "Leer en voz alta",
     stopReading: "Detener lectura",
@@ -328,7 +312,6 @@ export const translations: Record<SupportedLanguage, Copy> = {
       soy: "Soja",
     },
     sensitivities: { lactose: "Lactosa" },
-    medicines: { penicillin: "Penicilina" },
     dietaryConditions: { celiac: "Enfermedad celíaca" },
   },
   ar: {
@@ -369,9 +352,6 @@ export const translations: Record<SupportedLanguage, Copy> = {
     medicineAllergiesStaffHeading: "حساسية دوائية — يُمنع إعطاؤه",
     medicineAllergyExplanation: "حساسية الأدوية منفصلة عن حساسية الطعام.",
     medicineEmergencyInstruction: "يُرجى إبلاغ الطاقم الطبي في حالة الطوارئ.",
-    drugFamily: "فئة الدواء",
-    alsoKnownAs: "مسجل أيضًا باسم",
-    medicineDetails: { penicillin: { drugFamily: "مضادات البنسلين الحيوية", alternateNames: "بنسلين G، بنسلين V" } },
     communicationTools: "أدوات التواصل",
     readAloud: "قراءة بصوت عالٍ",
     stopReading: "إيقاف القراءة",
@@ -411,7 +391,6 @@ export const translations: Record<SupportedLanguage, Copy> = {
       soy: "فول الصويا",
     },
     sensitivities: { lactose: "اللاكتوز" },
-    medicines: { penicillin: "البنسلين" },
     dietaryConditions: { celiac: "الداء البطني (السيلياك)" },
   },
   tr: {
@@ -452,9 +431,6 @@ export const translations: Record<SupportedLanguage, Copy> = {
     medicineAllergiesStaffHeading: "İlaç alerjisi — uygulamayın",
     medicineAllergyExplanation: "Bu ilaç alerjileri gıda alerjilerinden ayrıdır.",
     medicineEmergencyInstruction: "Acil durumda sağlık personeline bildirin.",
-    drugFamily: "İlaç ailesi",
-    alsoKnownAs: "Diğer kayıtlı adları",
-    medicineDetails: { penicillin: { drugFamily: "Penisilin antibiyotikleri", alternateNames: "Penisilin G, penisilin V" } },
     communicationTools: "İletişim araçları",
     readAloud: "Sesli oku",
     stopReading: "Okumayı durdur",
@@ -494,7 +470,6 @@ export const translations: Record<SupportedLanguage, Copy> = {
       soy: "Soya",
     },
     sensitivities: { lactose: "Laktoz" },
-    medicines: { penicillin: "Penisilin" },
     dietaryConditions: { celiac: "Çölyak hastalığı" },
   },
 }

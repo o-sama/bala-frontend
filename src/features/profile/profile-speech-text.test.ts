@@ -24,6 +24,7 @@ describe("getProfileSpeechText", () => {
 
   it("reads configured medicine details only in medicine mode", () => {
     const text = getProfileSpeechText(demoProfile, "en", "medicine")
+    expect(text).toContain("Penicillins — whole class")
     expect(text).toContain("Recorded reaction: Hives and itching")
     expect(text).toContain("Profile notes: Reaction reported in childhood")
     expect(text).not.toContain("Walnuts")
@@ -33,7 +34,7 @@ describe("getProfileSpeechText", () => {
   it("uses the Arabic medicine pronunciation in medicine mode", () => {
     const speechText = getProfileSpeechText(demoProfile, "ar", "medicine")
 
-    expect(speechText).toContain("البِنْسِلِين")
+    expect(speechText).toContain("البِنْسِلِينَات")
     expect(speechText).toContain("لَا تُعْطِنِي هَذَا الدَّوَاء")
   })
 })

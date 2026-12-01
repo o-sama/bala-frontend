@@ -1,8 +1,8 @@
 import { foods, familyOrder, type FoodId } from "@/features/profile/food-catalogue"
+import { isEmptySelection, type MedicineSelection } from "@/features/profile/medicine-selection"
 export { foods, familyOrder, type Food, type FoodId, type AllergenFamilyId } from "@/features/profile/food-catalogue"
 
 export type SensitivityId = "lactose"
-export type MedicineAllergyId = "penicillin"
 export type DietaryConditionId = "celiac"
 export type ProfileLanguage = "en" | "fr" | "es" | "ar" | "tr"
 
@@ -26,8 +26,8 @@ export interface PublicProfile {
   selectedFoodIds: FoodId[]
   customFoodAllergies?: CustomFoodAllergy[]
   sensitivityIds: SensitivityId[]
-  medicineAllergyIds: MedicineAllergyId[]
-  medicineAllergyDetails?: Partial<Record<MedicineAllergyId, MedicineAllergyDetails>>
+  /** Whole classes, specific drugs and custom medicines, with reaction and notes per entry. */
+  medicineAllergies?: MedicineSelection<LocalizedProfileText>
   dietaryConditionIds: DietaryConditionId[]
   emergencyInfo?: EmergencyInfo
   /** Opt-in. "age" carries only the age so the date of birth is never exposed when not chosen. */
@@ -47,10 +47,6 @@ export interface Sensitivity {
   id: SensitivityId
 }
 
-export interface MedicineAllergy {
-  id: MedicineAllergyId
-}
-
 export interface DietaryCondition {
   id: DietaryConditionId
 }
@@ -63,9 +59,12 @@ export const demoProfile: PublicProfile = {
   selectedFoodIds: ["walnut", "cashew", "peanut", "soy", "cow-milk", "chicken-egg", "salmon", "shrimp", "clam", "sesame", "wheat", "mustard"],
   customFoodAllergies: [{ id: "kiwi", name: { en: "Kiwi", fr: "Kiwi", es: "Kiwi", ar: "الكيوي", tr: "Kivi" } }],
   sensitivityIds: ["lactose"],
-  medicineAllergyIds: ["penicillin"],
-  medicineAllergyDetails: {
-    penicillin: {
+  medicineAllergies: {
+    classIds: ["penicillins"],
+    drugIds: [],
+    custom: [],
+    details: {
+    penicillins: {
       reaction: {
         en: "Hives and itching", fr: "Urticaire et démangeaisons", es: "Urticaria y picazón",
         ar: "الشَّرَى وَالحَكَّة", tr: "Kurdeşen ve kaşıntı",
@@ -77,6 +76,7 @@ export const demoProfile: PublicProfile = {
         ar: "أُبْلِغَ عَنْ رَدِّ الفِعْلِ فِي الطُّفُولَة. هَذِهِ تَفَاصِيلُ خَيَالِيَّةٌ لِلْعَرْض.",
         tr: "Çocuklukta bildirilen reaksiyon. Bunlar kurgusal demo bilgileridir.",
       },
+    },
     },
   },
   dietaryConditionIds: ["celiac"],
@@ -103,7 +103,6 @@ export const taliaProfile: PublicProfile = {
   updatedAt: "2026-10-22",
   selectedFoodIds: ["walnut", "almond", "pecan", "brazil-nut", "macadamia-nut"],
   sensitivityIds: [],
-  medicineAllergyIds: [],
   dietaryConditionIds: [],
 }
 
@@ -113,7 +112,6 @@ const profiles: Record<string, PublicProfile> = {
 }
 
 export const sensitivities: Sensitivity[] = [{ id: "lactose" }]
-export const medicineAllergies: MedicineAllergy[] = [{ id: "penicillin" }]
 export const dietaryConditions: DietaryCondition[] = [{ id: "celiac" }]
 
 export function groupSelectedFoods(selectedFoodIds: FoodId[]) {
@@ -129,8 +127,8 @@ export function getSelectedSensitivities(sensitivityIds: SensitivityId[]) {
   return sensitivities.filter((sensitivity) => sensitivityIds.includes(sensitivity.id))
 }
 
-export function getSelectedMedicineAllergies(medicineAllergyIds: MedicineAllergyId[]) {
-  return medicineAllergies.filter((medicineAllergy) => medicineAllergyIds.includes(medicineAllergy.id))
+export function hasMedicineAllergies(profile: PublicProfile) {
+  return !isEmptySelection(profile.medicineAllergies)
 }
 
 export function getSelectedDietaryConditions(dietaryConditionIds: DietaryConditionId[]) {

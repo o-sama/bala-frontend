@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { can } from "./permissions"
 import { defaultVisibility, emptyProfileContent, isChecklistComplete } from "./person-defaults"
+import { summarize } from "./profile-summaries"
 import { ageOn, toPublicProfile } from "./public-projection"
 import { checklistSections, type Person } from "./owner-types"
 
@@ -77,6 +78,32 @@ describe("toPublicProfile", () => {
     const result = toPublicProfile(person(), today)
     expect(result.emergencyInfo?.epinephrineLocation).toBe("Backpack")
     expect(result.emergencyInfo?.epinephrineLocationTranslations).toEqual({ en: "Backpack" })
+  })
+})
+
+describe("medicine allergies", () => {
+  const today = new Date(2026, 10, 30)
+  const medicines = {
+    classIds: ["penicillins" as const],
+    drugIds: ["amoxicillin" as const, "ibuprofen" as const],
+    custom: [{ id: "c1", name: { original: "fr" as const, values: { fr: "Métamizole", en: " " } } }],
+    details: { penicillins: { reaction: { original: "en" as const, values: { en: "Hives" } } }, amoxicillin: { notes: { original: "en" as const, values: { en: "Covered by class" } } } },
+  }
+
+  it("projects the normalized selection with public text", () => {
+    const result = toPublicProfile(person({ profile: { ...emptyProfileContent(), medicineAllergies: medicines } }), today)
+    expect(result.medicineAllergies).toEqual({
+      classIds: ["penicillins"],
+      drugIds: ["ibuprofen"],
+      custom: [{ id: "c1", name: { fr: "Métamizole" } }],
+      details: { penicillins: { reaction: { en: "Hives" }, notes: undefined } },
+    })
+  })
+
+  it("summarizes classes, drugs and custom medicines on the profile card", () => {
+    const saved = person({ profile: { ...emptyProfileContent(), medicineAllergies: medicines }, completedSections: ["medicines"] })
+    expect(summarize(saved, "medicines", "en", today)).toBe("Penicillins — whole class, Ibuprofen, Métamizole")
+    expect(summarize(person({ completedSections: ["medicines"] }), "medicines", "en", today)).toBe("None")
   })
 })
 

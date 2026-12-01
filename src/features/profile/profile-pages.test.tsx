@@ -81,19 +81,40 @@ describe("profile priorities", () => {
     expect(screen.getByRole("tab", { name: "Medicinal allergies" })).toHaveAttribute("aria-selected", "false")
     expect(screen.getByText("Legume allergies")).toBeInTheDocument()
     expect(screen.getByText("Soy")).toBeInTheDocument()
-    expect(screen.queryByText("Penicillin")).not.toBeInTheDocument()
+    expect(screen.queryByText("Penicillins — whole class")).not.toBeInTheDocument()
 
     await user.click(screen.getByRole("tab", { name: "Medicinal allergies" }))
 
     expect(screen.getByRole("tab", { name: "Medicinal allergies" })).toHaveAttribute("aria-selected", "true")
-    expect(screen.getByText("Penicillin")).toBeInTheDocument()
+    expect(screen.getByText("Penicillins — whole class")).toBeInTheDocument()
+    expect(screen.getByText(/^Includes .*Amoxicillin/)).toBeInTheDocument()
     expect(screen.getByText("These medicine allergies are separate from food allergies.")).toBeInTheDocument()
-    expect(screen.getByText("Penicillin antibiotics")).toBeInTheDocument()
-    expect(screen.getByText("Penicillin G, penicillin V")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Open emergency care plan" })).toHaveAttribute(
       "href",
       "./alex-demo-emergency-plan.html",
     )
+  })
+
+  it("lists a specific drug under its class name", async () => {
+    const user = userEvent.setup()
+    const profile = { ...demoProfile, medicineAllergies: { classIds: [], drugIds: ["ibuprofen" as const], custom: [], details: {} } }
+    render(<PublicProfilePage profile={profile} language="en" onShowToStaff={handlers.onShowToStaff} />)
+    await user.click(screen.getByRole("tab", { name: "Medicinal allergies" }))
+    expect(screen.getByText("Ibuprofen")).toBeInTheDocument()
+    expect(screen.getByText("NSAIDs (anti-inflammatory painkillers)")).toBeInTheDocument()
+  })
+
+  it("shows the medicine tab and staff view for a custom medicine alone, marking untranslated names", async () => {
+    const user = userEvent.setup()
+    const profile = { ...taliaProfile, medicineAllergies: { classIds: [], drugIds: [], custom: [{ id: "c1", name: { fr: "Métamizole" } }], details: {} } }
+    const { unmount } = render(<PublicProfilePage profile={profile} language="en" onShowToStaff={handlers.onShowToStaff} />)
+    await user.click(screen.getByRole("tab", { name: "Medicinal allergies" }))
+    expect(screen.getByText("Métamizole")).toBeInTheDocument()
+    expect(screen.getByText("Written in Français")).toBeInTheDocument()
+    unmount()
+    render(<StaffViewPage profile={profile} language="en" section="medicine" onLanguageChange={handlers.onLanguageChange} onBack={handlers.onBack} />)
+    expect(screen.getByRole("heading", { name: "Medicinal allergy — do not administer" })).toBeInTheDocument()
+    expect(screen.getByText("Métamizole")).toBeInTheDocument()
   })
 
   it("opens staff mode for the currently selected visitor tab", async () => {
@@ -128,7 +149,7 @@ describe("profile priorities", () => {
   })
 
   it("omits optional medicine fields when not configured", () => {
-    render(<StaffViewPage profile={{ ...demoProfile, medicineAllergyDetails: undefined }} language="en" section="medicine" onLanguageChange={handlers.onLanguageChange} onBack={handlers.onBack} />)
+    render(<StaffViewPage profile={{ ...demoProfile, medicineAllergies: { ...demoProfile.medicineAllergies!, details: {} } }} language="en" section="medicine" onLanguageChange={handlers.onLanguageChange} onBack={handlers.onBack} />)
     expect(screen.queryByText("Recorded reaction")).not.toBeInTheDocument()
     expect(screen.queryByText("Profile notes")).not.toBeInTheDocument()
   })

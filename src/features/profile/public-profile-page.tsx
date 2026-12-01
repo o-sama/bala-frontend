@@ -13,7 +13,7 @@ import { ProfileBand } from "@/features/profile/profile-band"
 import { getCustomFoodAllergies } from "@/features/profile/custom-food-allergies"
 import { FoodProfileContent } from "@/features/profile/food-profile-content"
 import { MedicineAllergySection } from "@/features/profile/medicine-allergy-section"
-import { getSelectedMedicineAllergies, groupSelectedFoods, type PublicProfile } from "@/features/profile/profile-data"
+import { groupSelectedFoods, hasMedicineAllergies, type PublicProfile } from "@/features/profile/profile-data"
 import { getProfileSpeechText } from "@/features/profile/profile-speech-text"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
 import { formatBirth } from "@/features/profile/birth-text"
@@ -38,8 +38,7 @@ export function PublicProfilePage({
 }: PublicProfilePageProps) {
   const [isLargeText, setIsLargeText] = useLargeText()
   const copy = translations[language]
-  const medicineAllergies = getSelectedMedicineAllergies(profile.medicineAllergyIds)
-  const hasMedicineTab = medicineAllergies.length > 0
+  const hasMedicineTab = hasMedicineAllergies(profile)
   const visibleSection = hasMedicineTab ? activeSection : "food"
   const birthText = formatBirth(profile.birth, language)
   const strictFoodAllergyCount =
@@ -106,7 +105,7 @@ export function PublicProfilePage({
             </TabsContent>
             <TabsContent value="medicine">
               <div className="profile-body">
-                <MedicineAllergySection medicineAllergies={medicineAllergies} language={language} details={profile.medicineAllergyDetails} />
+                <MedicineAllergySection medicineAllergies={profile.medicineAllergies} language={language} />
                 {profile.emergencyInfo && <EmergencyInfoSection emergencyInfo={profile.emergencyInfo} language={language} />}
               </div>
             </TabsContent>

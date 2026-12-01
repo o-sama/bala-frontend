@@ -17,7 +17,7 @@ import { ThemeSelect } from "@/features/profile/theme-select"
 import type { ThemePreference } from "@/app/theme"
 import {
   getSelectedDietaryConditions,
-  getSelectedMedicineAllergies,
+  hasMedicineAllergies,
   getSelectedSensitivities,
   groupSelectedFoods,
   type PublicProfile,
@@ -52,9 +52,9 @@ export function StaffViewPage({ profile, language, onLanguageChange, section = "
   const groups = groupSelectedFoods(profile.selectedFoodIds)
   const selectedFoods = groups.flatMap((group) => group.foods)
   const dietaryConditions = getSelectedDietaryConditions(profile.dietaryConditionIds)
-  const medicineAllergies = getSelectedMedicineAllergies(profile.medicineAllergyIds)
+
   const sensitivities = getSelectedSensitivities(profile.sensitivityIds)
-  const visibleSection = section === "medicine" && medicineAllergies.length > 0 ? "medicine" : "food"
+  const visibleSection = section === "medicine" && hasMedicineAllergies(profile) ? "medicine" : "food"
 
   return (
     <main
@@ -111,7 +111,7 @@ export function StaffViewPage({ profile, language, onLanguageChange, section = "
           )}
 
           {visibleSection === "medicine" && (
-            <StaffMedicineAllergyBoard medicineAllergies={medicineAllergies} language={language} details={profile.medicineAllergyDetails} />
+            <StaffMedicineAllergyBoard medicineAllergies={profile.medicineAllergies} language={language} />
           )}
 
           {visibleSection === "food" && sensitivities.length > 0 && (

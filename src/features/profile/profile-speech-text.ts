@@ -1,6 +1,5 @@
 import {
   getSelectedDietaryConditions,
-  getSelectedMedicineAllergies,
   getSelectedSensitivities,
   groupSelectedFoods,
   type PublicProfile,
@@ -9,6 +8,7 @@ import type { ProfileSection } from "@/app/use-hash-route"
 import { getCustomFoodAllergies } from "@/features/profile/custom-food-allergies"
 import { interactionCopy } from "@/features/profile/interaction-copy"
 import { localizeProfileText } from "@/features/profile/localized-profile-text"
+import { describeMedicines } from "@/features/profile/medicine-entries"
 import { spokenTranslations } from "@/features/profile/spoken-translations"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
 
@@ -31,20 +31,17 @@ export function getProfileSpeechText(
   const conditions = getSelectedDietaryConditions(profile.dietaryConditionIds).map(
     (condition) => spokenCopy?.dietaryConditions[condition.id] ?? copy.dietaryConditions[condition.id],
   )
-  const medicines = getSelectedMedicineAllergies(profile.medicineAllergyIds).map(
-    (medicine) => {
-      const details = profile.medicineAllergyDetails?.[medicine.id]
-      const reaction = localizeProfileText(details?.reaction, language)
-      const notes = localizeProfileText(details?.notes, language)
-      return [
-        spokenCopy?.medicines[medicine.id] ?? copy.medicines[medicine.id],
-        `${copy.drugFamily}: ${copy.medicineDetails[medicine.id].drugFamily}`,
-        `${copy.alsoKnownAs}: ${copy.medicineDetails[medicine.id].alternateNames}`,
-        reaction?.language === language ? `${detailCopy.recordedReaction}: ${reaction.text}` : "",
-        notes?.language === language ? `${detailCopy.medicineNotes}: ${notes.text}` : "",
-      ].filter(Boolean).map(asSentence).join(" ")
-    },
-  )
+  const medicines = describeMedicines(profile.medicineAllergies, language).map((medicine) => {
+    const details = profile.medicineAllergies?.details[medicine.key]
+    const reaction = localizeProfileText(details?.reaction, language)
+    const notes = localizeProfileText(details?.notes, language)
+    return [
+      medicine.spokenName,
+      medicine.classLabel ?? "",
+      reaction?.language === language ? `${detailCopy.recordedReaction}: ${reaction.text}` : "",
+      notes?.language === language ? `${detailCopy.medicineNotes}: ${notes.text}` : "",
+    ].filter(Boolean).map(asSentence).join(" ")
+  })
   const sensitivities = getSelectedSensitivities(profile.sensitivityIds).map(
     (sensitivity) => spokenCopy?.sensitivities[sensitivity.id] ?? copy.sensitivities[sensitivity.id],
   )

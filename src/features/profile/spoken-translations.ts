@@ -1,7 +1,6 @@
 import type {
   DietaryConditionId,
   FoodId,
-  MedicineAllergyId,
   SensitivityId,
 } from "@/features/profile/profile-data"
 import type { SupportedLanguage } from "@/features/profile/translations"
@@ -23,7 +22,6 @@ interface SpokenCopy {
   medicineAlternativeInstruction: string
   foods: Partial<Record<FoodId, string>>
   sensitivities: Partial<Record<SensitivityId, string>>
-  medicines: Partial<Record<MedicineAllergyId, string>>
   dietaryConditions: Partial<Record<DietaryConditionId, string>>
 }
 
@@ -90,7 +88,6 @@ export const spokenTranslations: Partial<Record<SupportedLanguage, SpokenCopy>> 
       soy: "فُولُ الصُّوْيَا",
     },
     sensitivities: { lactose: "اللَّاكْتُوز" },
-    medicines: { penicillin: "البِنْسِلِين" },
     dietaryConditions: { celiac: "الدَّاءُ البَطْنِي، السِّيلِيَاك" },
   },
 }

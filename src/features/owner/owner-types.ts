@@ -1,4 +1,5 @@
-import type { DietaryConditionId, FoodId, MedicineAllergyId, ProfileLanguage, SensitivityId } from "@/features/profile/profile-data"
+import type { MedicineSelection } from "@/features/profile/medicine-selection"
+import type { DietaryConditionId, FoodId, ProfileLanguage, SensitivityId } from "@/features/profile/profile-data"
 
 /** Per-person permission stored on the account↔person membership; never encoded in routes. */
 export type Role = "viewer" | "editor" | "admin"
@@ -28,8 +29,7 @@ export interface OwnerProfileContent {
   customFoodAllergies: { id: string; name: LocalizedText }[]
   dietaryConditionIds: DietaryConditionId[]
   sensitivityIds: SensitivityId[]
-  medicineAllergyIds: MedicineAllergyId[]
-  medicineAllergyDetails: Partial<Record<MedicineAllergyId, { reaction?: LocalizedText; notes?: LocalizedText }>>
+  medicineAllergies: MedicineSelection<LocalizedText>
   emergencyInfo: OwnerEmergencyInfo
 }
 

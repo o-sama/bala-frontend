@@ -1,18 +1,17 @@
-import { Pill, ShieldAlert } from "lucide-react"
+import { Pill } from "lucide-react"
 
-import { MedicineProfileDetails } from "@/features/profile/medicine-profile-details"
-import type { MedicineAllergy, PublicProfile } from "@/features/profile/profile-data"
+import { MedicineEntryItems } from "@/features/profile/medicine-entry-items"
+import type { PublicProfile } from "@/features/profile/profile-data"
 import { translations, type SupportedLanguage } from "@/features/profile/translations"
 import { AccentCard } from "@/components/bala/accent-card"
 import { IconTile } from "@/components/bala/icon-tile"
 
 interface StaffMedicineAllergyBoardProps {
-  medicineAllergies: MedicineAllergy[]
-  details?: PublicProfile["medicineAllergyDetails"]
+  medicineAllergies: PublicProfile["medicineAllergies"]
   language: SupportedLanguage
 }
 
-export function StaffMedicineAllergyBoard({ medicineAllergies, language, details }: StaffMedicineAllergyBoardProps) {
+export function StaffMedicineAllergyBoard({ medicineAllergies, language }: StaffMedicineAllergyBoardProps) {
   const copy = translations[language]
 
   return (
@@ -31,25 +30,7 @@ export function StaffMedicineAllergyBoard({ medicineAllergies, language, details
         </h2>
       </header>
       <div className="space-y-2 px-5 py-4">
-        {medicineAllergies.map((medicineAllergy) => (
-          <div key={medicineAllergy.id} className="rounded-xl bg-medicine-panel px-4 py-3">
-            <div className="flex items-center gap-3">
-              <ShieldAlert className="size-6 shrink-0" />
-              <span className="text-xl font-bold">{copy.medicines[medicineAllergy.id]}</span>
-            </div>
-            <dl className="mt-3 grid gap-2 border-t border-medicine-border/40 pt-3 text-sm">
-              <div>
-                <dt className="font-bold">{copy.drugFamily}</dt>
-                <dd>{copy.medicineDetails[medicineAllergy.id].drugFamily}</dd>
-              </div>
-              <div>
-                <dt className="font-bold">{copy.alsoKnownAs}</dt>
-                <dd>{copy.medicineDetails[medicineAllergy.id].alternateNames}</dd>
-              </div>
-            </dl>
-            <MedicineProfileDetails details={details?.[medicineAllergy.id]} language={language} />
-          </div>
-        ))}
+        <MedicineEntryItems selection={medicineAllergies} language={language} size="large" />
         <p className="pt-1 text-sm font-semibold leading-5">{copy.medicineEmergencyInstruction}</p>
       </div>
     </AccentCard>

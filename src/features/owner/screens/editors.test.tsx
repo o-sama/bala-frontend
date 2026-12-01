@@ -112,13 +112,13 @@ describe("section editors", () => {
   it("saves a medicine allergy with its reaction and notes", async () => {
     const user = userEvent.setup()
     openEditor("medicines")
-    await user.click(await screen.findByRole("checkbox", { name: "Penicillin" }))
+    await user.click(await screen.findByRole("checkbox", { name: "Penicillins" }))
     await user.type(screen.getByLabelText("Reaction (optional)"), "Hives")
     await user.type(screen.getByLabelText("Notes (optional)"), "Childhood")
     await user.click(screen.getByRole("button", { name: "Save" }))
     const person = await saved()
-    expect(person.profile.medicineAllergyIds).toEqual(["penicillin"])
-    expect(person.profile.medicineAllergyDetails.penicillin).toEqual({
+    expect(person.profile.medicineAllergies.classIds).toEqual(["penicillins"])
+    expect(person.profile.medicineAllergies.details.penicillins).toEqual({
       reaction: { original: "en", values: { en: "Hives" } },
       notes: { original: "en", values: { en: "Childhood" } },
     })

@@ -59,6 +59,18 @@ describe("saving sections", () => {
     await expectError(api.updateSection(sam.id, "foods", { selectedFoodIds: [] }, sam.version), "conflict")
   })
 
+  it("stores medicines normalized and rejects custom names outside 1–80 characters", async () => {
+    const sam = await api.createPerson({ fullName: "Sam Morgan", relationship: "cared-for" })
+    const saved = await api.updateSection(sam.id, "medicines", {
+      medicineAllergies: { classIds: ["penicillins"], drugIds: ["amoxicillin"], custom: [], details: { amoxicillin: { notes: { original: "en", values: { en: "x" } } } } },
+    }, sam.version)
+    expect(saved.profile.medicineAllergies).toEqual({ classIds: ["penicillins"], drugIds: [], custom: [], details: {} })
+    const tooLong = { original: "en" as const, values: { en: "x".repeat(81) } }
+    await expectError(api.updateSection(sam.id, "medicines", { medicineAllergies: { classIds: [], drugIds: [], custom: [{ id: "c1", name: tooLong }], details: {} } }, saved.version), "invalid")
+    const blank = { original: "en" as const, values: { en: "  " } }
+    await expectError(api.updateSection(sam.id, "medicines", { medicineAllergies: { classIds: [], drugIds: [], custom: [{ id: "c1", name: blank }], details: {} } }, saved.version), "invalid")
+  })
+
   it("clears the date of birth when the details patch sends null", async () => {
     const sam = await api.createPerson({ fullName: "Sam Morgan", relationship: "cared-for" })
     const withDate = await api.updateSection(sam.id, "details", { dateOfBirth: "2018-06-15" }, sam.version)

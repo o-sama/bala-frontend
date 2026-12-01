@@ -4,7 +4,7 @@ import {
   getProfileById,
   familyOrder,
   getSelectedDietaryConditions,
-  getSelectedMedicineAllergies,
+  hasMedicineAllergies,
   getSelectedSensitivities,
   groupSelectedFoods,
 } from "@/features/profile/profile-data"
@@ -57,13 +57,10 @@ describe("getSelectedSensitivities", () => {
   })
 })
 
-describe("getSelectedMedicineAllergies", () => {
-  it("returns only configured medicine allergies", () => {
-    expect(getSelectedMedicineAllergies(["penicillin"])).toEqual([{ id: "penicillin" }])
-  })
-
-  it("returns an empty list when no medicine allergies are configured", () => {
-    expect(getSelectedMedicineAllergies([])).toEqual([])
+describe("hasMedicineAllergies", () => {
+  it("is true only when a class, drug or custom medicine is selected", () => {
+    expect(hasMedicineAllergies(getProfileById("alex-demo"))).toBe(true)
+    expect(hasMedicineAllergies(getProfileById("talia"))).toBe(false)
   })
 })
 
@@ -81,7 +78,6 @@ describe("getProfileById", () => {
       fullName: "Talia",
       selectedFoodIds: ["walnut", "almond", "pecan", "brazil-nut", "macadamia-nut"],
       sensitivityIds: [],
-      medicineAllergyIds: [],
       dietaryConditionIds: [],
     })
   })
@@ -90,7 +86,7 @@ describe("getProfileById", () => {
     expect(getProfileById("alex-demo")).toMatchObject({
       selectedFoodIds: expect.arrayContaining(["walnut", "peanut", "soy"]),
       sensitivityIds: ["lactose"],
-      medicineAllergyIds: ["penicillin"],
+      medicineAllergies: expect.objectContaining({ classIds: ["penicillins"], drugIds: [] }),
       dietaryConditionIds: ["celiac"],
       emergencyInfo: {
         carriesEpinephrine: true,

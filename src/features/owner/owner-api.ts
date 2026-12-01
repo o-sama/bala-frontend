@@ -1,3 +1,4 @@
+import { normalizeSelection } from "@/features/profile/medicine-selection"
 import type { PublicProfile } from "@/features/profile/profile-data"
 import { can, type Action } from "./permissions"
 import { defaultVisibility, emptyProfileContent } from "./person-defaults"
@@ -58,6 +59,8 @@ type StoredPerson = Omit<Person, "myRole" | "isSelf"> & { selfAccountId?: string
 type Membership = { personId: string; accountId: string; role: Role }
 type StoredBand = { id: string; code: string; status: "unclaimed" | "active" | "disabled"; personId?: string; claimedAt?: string }
 type StoredInvite = Invite & { invitedBy: string }
+
+const maxCustomMedicineLength = 80
 
 const contentSections: SectionId[] = ["foods", "strict-needs", "sensitivities", "medicines", "emergency"]
 
@@ -128,7 +131,18 @@ export function createLocalOwnerApi(store: OwnerStore, getAccountId: () => strin
       }
       return next
     }
-    return { ...person, profile: { ...person.profile, ...(patch as Partial<OwnerProfileContent>) } }
+    const content = patch as Partial<OwnerProfileContent>
+    const medicines = content.medicineAllergies && validMedicines(content.medicineAllergies)
+    return { ...person, profile: { ...person.profile, ...content, ...(medicines && { medicineAllergies: medicines }) } }
+  }
+
+  /** Mirrors server validation: custom names are 1–80 characters in their original language; selection is normalized. */
+  function validMedicines(selection: OwnerProfileContent["medicineAllergies"]) {
+    for (const entry of selection.custom) {
+      const name = entry.name.values[entry.name.original]?.trim() ?? ""
+      if (name.length < 1 || name.length > maxCustomMedicineLength) throw new OwnerApiError("invalid")
+    }
+    return normalizeSelection(selection)
   }
 
   return {
