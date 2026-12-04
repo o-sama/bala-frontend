@@ -5,6 +5,7 @@ The general project roadmap. Checked items are implemented in the prototype (see
 labelled **candidate** or **decision needed** record ideas we discussed without
 committing to build them. The ordering below is a proposed sequence, not a delivery
 schedule.
+Minor issues deferred from code reviews are tracked in [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
 
 ## Roadmap: product foundation
 
